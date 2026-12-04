@@ -1,0 +1,27 @@
+# Netlify build settings, kept here rather than in the site UI so they are
+# version-controlled and the same for every deploy.
+#
+# Secrets do NOT belong in this file. DATABASE_URL and DIRECT_DATABASE_URL are
+# set in Netlify under Site configuration → Environment variables.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Next.js 16 needs Node 20.9 or newer; 22 matches what the app is built on.
+  NODE_VERSION = "22"
+
+# Netlify's own Next.js integration. It is not one of the Next.js team's
+# verified adapters, so support for a brand-new Next release can lag.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# The build prerenders every route, and those pages read from Neon, so
+# DATABASE_URL has to be available at build time as well as at runtime.
+#
+# Migrations are not run here. The schema is applied already; to have each
+# deploy apply pending migrations instead, change the build command to:
+#   npm run db:migrate && npm run build
+# That needs DIRECT_DATABASE_URL, because migrations take a session-level
+# advisory lock that Neon's pooled endpoint cannot serve.
