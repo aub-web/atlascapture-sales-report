@@ -1,0 +1,1402 @@
+<title>Field Ops Sales Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+
+/* Layout: summary strip, then a filter bar, then one dense lead table that scrolls sideways on small screens. */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --ink:#16212b; --muted:#5b6b78; --line:#dde3e8;
+  --accent:#0b6e7f; --accent-soft:#e1f1f3;
+  --s1:#e8edf1; --s2:#d5e6f5; --s3:#c9e6d6; --s-ink:#16212b;
+  --display:"Archivo","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10171d; --surface:#18222b; --ink:#e7edf2; --muted:#9aa9b5; --line:#2a3742;
+    --accent:#5cc4d4; --accent-soft:#16343a;
+    --s1:#263340; --s2:#1d3a55; --s3:#1d4433; --s-ink:#e7edf2;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10171d; --surface:#18222b; --ink:#e7edf2; --muted:#9aa9b5; --line:#2a3742;
+  --accent:#5cc4d4; --accent-soft:#16343a;
+  --s1:#263340; --s2:#1d3a55; --s3:#1d4433; --s-ink:#e7edf2;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 20px 40px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:6px}
+h1{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.15;margin:0;text-wrap:balance}
+.sub{color:var(--muted);max-width:70ch;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:120px}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 160px;min-width:0}
+.field.grow{flex:2 1 240px}
+label{font-size:12px;color:var(--muted);font-weight:500}
+input,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-weight:500;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.count{color:var(--muted);font-size:13px}
+.tablebox{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1720px}
+.tasks{min-width:220px;max-width:300px}
+.shiftc{min-width:200px;max-width:260px}
+.recin{width:72px;font-weight:600;font-variant-numeric:tabular-nums;padding:6px 8px}
+.recin.edited{border-color:var(--accent);background:var(--accent-soft)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--bg);white-space:nowrap;position:sticky;top:0}
+thead th button{all:unset;cursor:pointer;font:inherit;color:inherit}
+thead th button:hover{color:var(--accent)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--accent-soft)}
+.num{color:var(--muted);font-variant-numeric:tabular-nums;width:36px}
+.name{font-weight:600}
+.small{color:var(--muted);font-size:12.5px}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--s-ink)}
+.prio{background:var(--accent);color:var(--surface)}
+.prio.p1{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line)}
+.tab{border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;color:var(--muted);font-family:var(--display);font-weight:600;font-size:14px;padding:10px 14px;margin-bottom:-1px}
+.tab:hover{color:var(--accent);border-color:transparent}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.tab small{font-family:var(--body);font-weight:500;color:var(--muted);margin-left:6px}
+[hidden]{display:none !important}
+.warn{background:#f6e3c5;color:#5c3b00}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12.5px;background:var(--bg)}
+.chip b{color:var(--accent);margin-left:4px}
+.sum h2 .pill{vertical-align:middle;margin-right:4px}
+.wrap.wide{max-width:none}
+.sum table.fit,#tbox table.fit{min-width:0;table-layout:fixed;font-size:13px}
+.city{font-weight:600}
+a.map{white-space:normal}
+table.fit th,table.fit td{padding:8px 8px;overflow-wrap:anywhere}
+table.fit thead th{white-space:normal;overflow-wrap:normal;font-size:11px;letter-spacing:0}
+table.fit .recin{width:100%;max-width:76px;min-width:52px;padding:6px 4px}
+table.fit .pill{white-space:normal}
+tr.grp td{background:var(--accent-soft);font-family:var(--display);font-weight:600;position:sticky;left:0}
+.loc{min-width:200px;max-width:260px}
+.rem{min-width:180px;max-width:260px}
+.zero{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+.sum h2{font-family:var(--display);font-size:16px;margin:0 0 8px}
+.sum{display:flex;flex-direction:column;gap:22px}
+.sum table{min-width:1180px}
+.sum .bar{align-items:center}
+.sum .bar .sub{margin:0}
+.sum td.n,.sum th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum tfoot td{font-weight:600;background:var(--bg);border-bottom:0}
+.sz1{background:var(--s1)} .sz2{background:var(--s2)} .sz3{background:var(--s3)}
+a.map{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+a.map:hover{text-decoration:underline}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.notes{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.notes h2{font-family:var(--display);font-size:14px;margin:0 0 6px}
+.notes ul{margin:0;padding-left:18px;color:var(--muted);max-width:90ch}
+.notes li{margin:3px 0}
+
+/* ---- Site shell: a fixed Blush Wine rail lists the two reports, each report's own tabs
+   hang under it as sub-tabs, and the report fills the rest of the window. ---- */
+:root{
+  --rail:#6f1f3b; --rail-deep:#5c1a31; --rail-ink:#fbeef2; --rail-muted:#d7a9b9;
+  --rail-line:rgba(255,255,255,.16); --rail-sel:#8d2b4d; --rail-mark:#f0c9d6;
+  --rail-w:258px; --c-direct:#0b6e7f; --c-external:#9c4f73;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --rail:#511729; --rail-deep:#3f111f; --rail-ink:#f3dde4; --rail-muted:#c0939f;
+    --rail-line:rgba(255,255,255,.1); --rail-sel:#6f1f3b; --rail-mark:#e6b3c4;
+    --c-direct:#5cc4d4; --c-external:#cf8fae;
+  }
+}
+:root[data-theme="dark"]{
+  --rail:#511729; --rail-deep:#3f111f; --rail-ink:#f3dde4; --rail-muted:#c0939f;
+  --rail-line:rgba(255,255,255,.1); --rail-sel:#6f1f3b; --rail-mark:#e6b3c4;
+    --c-direct:#5cc4d4; --c-external:#cf8fae;
+}
+
+.shell{display:flex;align-items:flex-start;gap:0}
+main{flex:1 1 auto;min-width:0}
+
+.side{
+  flex:0 0 var(--rail-w);width:var(--rail-w);background:var(--rail);color:var(--rail-ink);
+  position:sticky;top:env(safe-area-inset-top,0px);
+  max-height:calc(100vh - env(safe-area-inset-top,0px));overflow-y:auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;
+  padding-block:22px 28px;display:flex;flex-direction:column;gap:22px;
+}
+.brand{display:flex;flex-direction:column;gap:3px}
+.brand b{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.01em;line-height:1.2}
+.brand span{font-size:11.5px;color:var(--rail-muted);letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+.nav{display:flex;flex-direction:column;gap:6px}
+.navgrp{display:flex;flex-direction:column;gap:2px}
+
+.navtop{
+  all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;cursor:pointer;
+  padding:9px 11px;border-radius:7px;color:var(--rail-ink);
+  font-family:var(--display);font-weight:600;font-size:14px;line-height:1.25;
+}
+.navtop span{font-family:var(--body);font-weight:400;font-size:11.5px;color:var(--rail-muted);line-height:1.35}
+.navtop:hover{background:var(--rail-sel)}
+.navtop[aria-expanded="true"]{background:var(--rail-deep)}
+.navtop[aria-expanded="true"] span{color:var(--rail-mark)}
+.navtop:focus-visible,.subs button:focus-visible,.side a:focus-visible{outline:2px solid var(--rail-mark);outline-offset:2px}
+
+.subs{list-style:none;margin:0;padding:4px 0 8px 11px;display:flex;flex-direction:column;gap:1px;border-left:1px solid var(--rail-line);margin-left:11px}
+.subs[hidden]{display:none}
+.subs button{
+  all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:1px;width:100%;cursor:pointer;
+  padding:7px 10px;border-radius:6px;color:var(--rail-muted);font-size:13px;line-height:1.3;font-weight:500;
+}
+.subs button:hover{background:var(--rail-sel);color:var(--rail-ink)}
+.subs button em{font-style:normal;font-size:11px;color:var(--rail-muted);opacity:.85;font-variant-numeric:tabular-nums}
+.subs button[aria-current="true"]{background:var(--rail-sel);color:var(--rail-ink);font-weight:600;box-shadow:inset 2px 0 0 var(--rail-mark)}
+.subs button[aria-current="true"] em{color:var(--rail-mark)}
+
+.railfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--rail-muted);line-height:1.45}
+.railfoot a{color:var(--rail-mark);text-decoration:none;font-weight:600}
+.railfoot a:hover{text-decoration:underline}
+
+/* The report's own tab strip is replaced by the rail's sub-tabs. */
+.tabs{display:none}
+.wrap{
+  padding-left:max(20px,env(safe-area-inset-left,0px));
+  padding-right:max(20px,env(safe-area-inset-right,0px));
+  padding-block:24px 40px;
+}
+
+/* Utilization report, waiting on its source data */
+.hold{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
+.hold h2{font-family:var(--display);font-size:15px;margin:0}
+.hold p{margin:0;color:var(--muted);max-width:68ch}
+.hold ul{margin:0;padding-left:18px;color:var(--muted);max-width:68ch}
+.hold li{margin:3px 0}
+.hold .pill{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);align-self:flex-start}
+.hold a{color:var(--accent);font-weight:600}
+
+@media (max-width:900px){
+  .shell{display:block}
+  .side{
+    position:static;width:auto;max-width:none;flex:none;max-height:none;overflow:visible;
+    padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px;
+  }
+  .subs{flex-direction:row;flex-wrap:wrap;border-left:0;margin-left:0;padding-left:0}
+  .subs button{width:auto}
+  .railfoot{margin-top:4px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+
+/* Utilization: a snapshot layer over the live dashboard */
+.snap{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:13px 16px}
+.snap p{margin:0;color:var(--muted);max-width:80ch}
+.snap .pill{flex:none;margin-top:1px}
+.upanel{display:flex;flex-direction:column;gap:16px}
+.upanel .sub{max-width:80ch}
+.upanel .small{max-width:86ch;margin:0}
+.upanel p{margin:0}
+.upanel table.fit{min-width:560px}
+.upanel td.n,.upanel th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.upanel tfoot td{font-weight:600;background:var(--bg);border-bottom:0}
+a.golive{color:var(--accent);font-weight:600;text-decoration:none}
+a.golive:hover{text-decoration:underline}
+a.golive::after{content:" \2197"}
+
+.chartbox{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.chartbox figcaption{font-family:var(--display);font-weight:600;font-size:13.5px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:2px;display:inline-block}
+.sw-d{background:var(--c-direct)}
+.sw-e{background:var(--c-external)}
+.sw-t{height:0;width:14px;border-radius:0;border-top:2px dashed var(--muted)}
+.chartscroll{overflow-x:auto}
+.chartbox svg{display:block;width:100%;min-width:560px;height:auto}
+.chartbox .grid line{stroke:var(--line);stroke-width:1}
+.chartbox .target{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.chartbox text{font-family:var(--body);font-size:11.5px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.chartbox .ylab text{text-anchor:end}
+.chartbox .xlab text,.chartbox .vlab text{text-anchor:middle}
+.chartbox .vlab text{font-weight:600;fill:var(--ink);font-size:12px}
+.chartbox .xlab .part{font-size:10.5px;font-style:italic}
+.chartbox .bar-d rect{fill:var(--c-direct)}
+.chartbox .bar-e rect{fill:var(--c-external)}
+</style>
+
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <b>Field Ops Sales Report</b>
+      <span>Atlas Capture · Philippines</span>
+    </div>
+
+    <nav class="nav" aria-label="Reports">
+      <div class="navgrp">
+        <button class="navtop" type="button" id="top-util" data-report="util" aria-expanded="false" aria-controls="subs-util">
+          Weekly Utilization
+          <span>Direct by SDR, External by partner</span>
+        </button>
+        <ul class="subs" id="subs-util" hidden>
+          <li><button type="button" data-report="util" data-sub="direct" aria-current="false">Direct Business (SDR)<em>1.4 hrs/device/day · 108</em></button></li>
+          <li><button type="button" data-report="util" data-sub="performance" aria-current="false">SDR Performance Report<em>50% of target</em></button></li>
+          <li><button type="button" data-report="util" data-sub="external" aria-current="false">External Partner<em>1.6 hrs/device/day · 135</em></button></li>
+          <li><button type="button" data-report="util" data-sub="external-performance" aria-current="false">External Performance Report<em>48% of target</em></button></li>
+          <li><button type="button" data-report="util" data-sub="ph-performance" aria-current="false">Overall PH Performance Report<em>49% of target</em></button></li>
+          <li><button type="button" data-report="util" data-sub="approval" aria-current="false">Business Approval (QC)<em>70% direct · 88% external</em></button></li>
+        </ul>
+      </div>
+
+      <div class="navgrp">
+        <button class="navtop" type="button" id="top-leads" data-report="leads" aria-expanded="false" aria-controls="subs-leads">
+          PH Leads by Prio Rating
+          <span>P0 and P1, pulled 2–3 Dec 2026</span>
+        </button>
+        <ul class="subs" id="subs-leads" hidden></ul>
+      </div>
+    </nav>
+
+    <div class="railfoot">
+      <div>Built from two source reports.</div>
+      <div><a href="https://claude.ai/artifact/ERgocXWCPfi4FCPrRp76iV">Utilization dashboard</a> · <a href="https://claude.ai/artifact/CcT4uE3pyxEzqozixkNPJ2">Lead lists</a></div>
+    </div>
+  </aside>
+
+  <main>
+    <section id="report-util" hidden>
+      <div class="wrap wide">
+        <header>
+          <h1>Weekly utilization per business</h1>
+          <p class="sub">Philippines, 2 Nov to 2 Dec 2026. Weeks run Monday to Sunday. The last week is partial (30 Nov to 2 Dec) and still reads low because Studio is attributing those uploads. 1 Nov was a Sunday and belongs to the week before.</p>
+        </header>
+
+        <div class="snap">
+          <span class="pill zero">Snapshot</span>
+          <p>Figures read from the live dashboard on <b>4 Dec 2026</b>. The per-SDR and per-site detail, the device filters and the charts stay there and keep updating; each tab below opens straight to its place in it.</p>
+        </div>
+
+        <div class="upanel" data-panel="direct">
+          <div class="stats">
+            <div class="stat"><b>1.4</b><span>hrs per device per day</span></div>
+            <div class="stat"><b>6.0</b><span>hrs target</span></div>
+            <div class="stat"><b>108</b><span>businesses</span></div>
+            <div class="stat"><b>49</b><span>recorded in last 7 days</span></div>
+            <div class="stat"><b>49 / 59</b><span>SDRs active / inactive</span></div>
+          </div>
+          <p class="sub">Direct devices recorded <b>1.4</b> hours per device per day overall, against a target of 6 hours, across <b>108</b> businesses, of which <b>49</b> recorded in the last 7 days.</p>
+          <div class="tablebox">
+            <table class="fit">
+              <thead><tr><th>Week</th><th class="n">Hrs / device / day</th><th class="n">Devices deployed</th><th class="n">Active devices</th><th class="n">Unique devices</th></tr></thead>
+              <tbody>
+                <tr><td>Nov 2–8</td><td class="n">1.8</td><td class="n">296.2</td><td class="n">204.3</td><td class="n">251</td></tr>
+                <tr><td>Nov 9–15</td><td class="n">1.7</td><td class="n">293.0</td><td class="n">189.1</td><td class="n">225</td></tr>
+                <tr><td>Nov 16–22</td><td class="n">1.2</td><td class="n">273.0</td><td class="n">164.2</td><td class="n">199</td></tr>
+                <tr><td>Nov 23–29</td><td class="n">1.2</td><td class="n">199.8</td><td class="n">128.7</td><td class="n">160</td></tr>
+                <tr><td>Nov 30–Dec 2 <span class="small">partial</span></td><td class="n">0.2</td><td class="n">192.0</td><td class="n">45.0</td><td class="n">47</td></tr>
+              </tbody>
+              <tfoot><tr><td>Overall</td><td class="n">1.4</td><td class="n">—</td><td class="n">146.3</td><td class="n">364</td></tr></tfoot>
+            </table>
+          </div>
+          <p class="small">D = devices deployed from the device sheet, A = active devices (average recording per day), U = unique devices (most devices recording on a single day). Green is at or above 6 hours per device per day; red is at or below 2.</p>
+          <p><a class="golive" href="https://claude.ai/artifact/ERgocXWCPfi4FCPrRp76iV#direct">Open this tab live — per SDR, per business</a></p>
+        </div>
+
+        <div class="upanel" data-panel="performance" hidden>
+          <div class="stats">
+            <div class="stat"><b>50%</b><span>of target overall</span></div>
+            <div class="stat"><b>8,704.6</b><span>approved hours</span></div>
+            <div class="stat"><b>17,367.5</b><span>target hours</span></div>
+          </div>
+          <p class="sub">Direct SDRs' approved hours came to <b>50%</b> of target overall: <b>8,704.6</b> approved hours against a target of <b>17,367.5</b>.</p>
+          <p class="small">Target hours = average devices deployed in the week × 2.5 hours × 6 days. Attainment = approved hours ÷ target hours. In the live tab, SDRs are listed by overall attainment, highest first, with active businesses, devices deployed, unique devices, utilization rate, and theoretical target broken out per week.</p>
+          <p><a class="golive" href="https://claude.ai/artifact/ERgocXWCPfi4FCPrRp76iV#performance">Open this tab live — attainment per SDR</a></p>
+        </div>
+
+        <div class="upanel" data-panel="external" hidden>
+          <div class="stats">
+            <div class="stat"><b>1.6</b><span>hrs per device per day</span></div>
+            <div class="stat"><b>6.0</b><span>hrs target</span></div>
+            <div class="stat"><b>135</b><span>partner sites</span></div>
+            <div class="stat"><b>71</b><span>recorded in last 7 days</span></div>
+            <div class="stat"><b>71 / 64</b><span>sites active / inactive</span></div>
+          </div>
+          <p class="sub">External partner devices recorded <b>1.6</b> hours per device per day overall, against a target of 6 hours, across <b>135</b> partner sites, of which <b>71</b> recorded in the last 7 days.</p>
+          <div class="tablebox">
+            <table class="fit">
+              <thead><tr><th>Week</th><th class="n">Hrs / device / day</th><th class="n">Devices deployed</th><th class="n">Active devices</th><th class="n">Unique devices</th></tr></thead>
+              <tbody>
+                <tr><td>Nov 2–8</td><td class="n">1.3</td><td class="n">370.2</td><td class="n">209.4</td><td class="n">258</td></tr>
+                <tr><td>Nov 9–15</td><td class="n">2.3</td><td class="n">339.7</td><td class="n">251.5</td><td class="n">303</td></tr>
+                <tr><td>Nov 16–22</td><td class="n">1.9</td><td class="n">305.5</td><td class="n">180.6</td><td class="n">226</td></tr>
+                <tr><td>Nov 23–29</td><td class="n">1.6</td><td class="n">321.0</td><td class="n">179.1</td><td class="n">218</td></tr>
+                <tr><td>Nov 30–Dec 2 <span class="small">partial</span></td><td class="n">0.2</td><td class="n">328.0</td><td class="n">49.5</td><td class="n">51</td></tr>
+              </tbody>
+              <tfoot><tr><td>Overall</td><td class="n">1.6</td><td class="n">—</td><td class="n">174.0</td><td class="n">430</td></tr></tfoot>
+            </table>
+          </div>
+          <p class="small">Devices are counted per partner, not per site, so the rate shows on the team row while each site shows its own hours, active and unique devices.</p>
+          <p><a class="golive" href="https://claude.ai/artifact/ERgocXWCPfi4FCPrRp76iV#external">Open this tab live — per partner, per site</a></p>
+        </div>
+
+        <div class="upanel" data-panel="external-performance" hidden>
+          <div class="stats">
+            <div class="stat"><b>48%</b><span>of theoretical target</span></div>
+            <div class="stat"><b>22,502.5</b><span>theoretical target hours</span></div>
+          </div>
+          <p class="sub">External partners holding devices reached <b>48%</b> of theoretical target overall, against a theoretical target of <b>22,502.5</b> hours.</p>
+          <p class="small">Theoretical target hours = average devices the partner held in the week × 2.5 hours × 6 days. Theoretical attainment = approved hours ÷ theoretical target hours. Teams are listed by overall theoretical attainment, highest first; teams with no devices on the device sheet have no target and sit at the bottom.</p>
+          <p><a class="golive" href="https://claude.ai/artifact/ERgocXWCPfi4FCPrRp76iV#external-performance">Open this tab live — attainment per partner</a></p>
+        </div>
+
+        <div class="upanel" data-panel="ph-performance" hidden>
+          <div class="stats">
+            <div class="stat"><b>49%</b><span>of theoretical target, PH</span></div>
+            <div class="stat"><b>39,870.0</b><span>theoretical target hours</span></div>
+            <div class="stat"><b>1.4</b><span>Direct hrs / device / day</span></div>
+            <div class="stat"><b>1.6</b><span>External hrs / device / day</span></div>
+          </div>
+          <p class="sub">Across Direct and External, the Philippines reached <b>49%</b> of theoretical target overall, against a theoretical target of <b>39,870.0</b> hours.</p>
+
+          <figure class="chartbox">
+            <figcaption>Hours per device per day, by week — against the 6-hour target</figcaption>
+            <div class="legend">
+              <span class="key"><i class="sw sw-d"></i>Direct (SDR)</span>
+              <span class="key"><i class="sw sw-e"></i>External (partner)</span>
+              <span class="key"><i class="sw sw-t"></i>Target, 6.0</span>
+            </div>
+            <div class="chartscroll">
+              <svg viewBox="0 0 760 292" role="img" aria-label="Grouped bar chart of hours per device per day by week. Direct: 1.8, 1.7, 1.2, 1.2, 0.2. External: 1.3, 2.3, 1.9, 1.6, 0.2. Both run far below the 6-hour target every week.">
+                <g class="grid">
+                  <line x1="54" y1="244" x2="740" y2="244"></line>
+                  <line x1="54" y1="170.7" x2="740" y2="170.7"></line>
+                  <line x1="54" y1="97.3" x2="740" y2="97.3"></line>
+                </g>
+                <line class="target" x1="54" y1="24" x2="740" y2="24"></line>
+                <g class="ylab">
+                  <text x="46" y="248">0</text>
+                  <text x="46" y="174.7">2</text>
+                  <text x="46" y="101.3">4</text>
+                  <text x="46" y="28">6</text>
+                </g>
+                <g class="bar bar-d">
+                  <rect x="79.6" y="178.0" width="38" height="66.0"></rect>
+                  <rect x="216.8" y="181.7" width="38" height="62.3"></rect>
+                  <rect x="354.0" y="200.0" width="38" height="44.0"></rect>
+                  <rect x="491.2" y="200.0" width="38" height="44.0"></rect>
+                  <rect x="628.4" y="236.7" width="38" height="7.3"></rect>
+                </g>
+                <g class="bar bar-e">
+                  <rect x="127.6" y="196.3" width="38" height="47.7"></rect>
+                  <rect x="264.8" y="159.7" width="38" height="84.3"></rect>
+                  <rect x="402.0" y="174.3" width="38" height="69.7"></rect>
+                  <rect x="539.2" y="185.3" width="38" height="58.7"></rect>
+                  <rect x="676.4" y="236.7" width="38" height="7.3"></rect>
+                </g>
+                <g class="vlab">
+                  <text x="98.6" y="172.0">1.8</text><text x="146.6" y="190.3">1.3</text>
+                  <text x="235.8" y="175.7">1.7</text><text x="283.8" y="153.7">2.3</text>
+                  <text x="373.0" y="194.0">1.2</text><text x="421.0" y="168.3">1.9</text>
+                  <text x="510.2" y="194.0">1.2</text><text x="558.2" y="179.3">1.6</text>
+                  <text x="647.4" y="230.7">0.2</text><text x="695.4" y="230.7">0.2</text>
+                </g>
+                <g class="xlab">
+                  <text x="122.6" y="264">Nov 2–8</text>
+                  <text x="259.8" y="264">Nov 9–15</text>
+                  <text x="397.0" y="264">Nov 16–22</text>
+                  <text x="534.2" y="264">Nov 23–29</text>
+                  <text x="671.4" y="264">Nov 30–Dec 2</text>
+                  <text x="671.4" y="278" class="part">partial week</text>
+                </g>
+              </svg>
+            </div>
+          </figure>
+
+          <p class="small">Both lines sit far below the 6-hour target in every full week. External picked up through mid-November and has eased since; Direct has fallen each week since Nov 9–15. The last column covers three days only.</p>
+          <p><a class="golive" href="https://claude.ai/artifact/ERgocXWCPfi4FCPrRp76iV#ph-performance">Open this tab live — combined PH chart</a></p>
+        </div>
+
+        <div class="upanel" data-panel="approval" hidden>
+          <div class="stats">
+            <div class="stat"><b>70%</b><span>Direct SDR approval</span></div>
+            <div class="stat"><b>282 / 405</b><span>Direct approved / submitted</span></div>
+            <div class="stat"><b>88%</b><span>External partner approval</span></div>
+            <div class="stat"><b>399 / 456</b><span>External approved / submitted</span></div>
+          </div>
+          <p class="sub">Since August, Studio QC approved <b>70%</b> of the businesses submitted by Direct SDRs (<b>282</b> of <b>405</b>) and <b>88%</b> of those submitted under External partners (<b>399</b> of <b>456</b>).</p>
+          <p class="small">Approval rating = businesses approved ÷ businesses submitted, by the month the business was submitted, 1 Aug to 4 Dec 2026; December is partial. In the live tab, red is below 70% and green is at or above 90%, broken out per SDR and per partner by month.</p>
+          <p><a class="golive" href="https://claude.ai/artifact/ERgocXWCPfi4FCPrRp76iV#approval">Open this tab live — approval per SDR and partner</a></p>
+        </div>
+      </div>
+    </section>
+    <section id="report-leads">
+<div class="wrap">
+  <header>
+    <h1>PH Leads by Prio Rating</h1>
+    <p class="sub">P0 = Open and wanted. P1 = Pacing well. Closing soon (P2) types are left out. Industry tiers follow the 26 Nov 2026 business type status page. Pulled from Google Maps listings on 2 and 3 Dec 2026.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Lead lists">
+    <button class="tab" role="tab" type="button" id="tab-mm" data-tab="mm" aria-controls="panel"></button>
+    <button class="tab" role="tab" type="button" id="tab-cdo" data-tab="cdo" aria-controls="panel"></button>
+    <button class="tab" role="tab" type="button" id="tab-isa" data-tab="isa" aria-controls="panel"></button>
+    <button class="tab" role="tab" type="button" id="tab-cebu" data-tab="cebu" aria-controls="panel"></button>
+    <button class="tab" role="tab" type="button" id="tab-pend" data-tab="pend" aria-controls="panel">Pending for Onboarding<small>from the sheet · 91</small></button>
+    <button class="tab" role="tab" type="button" id="tab-status" data-tab="status" aria-controls="panel">Business Type Status<small>26 Nov 2026 status page</small></button>
+    <button class="tab" role="tab" type="button" id="tab-sum" data-tab="sum" aria-controls="panel">Summary<small>calculator by business type</small></button>
+  </div>
+
+  <div id="panel" role="tabpanel" style="display:flex;flex-direction:column;gap:18px">
+  <div class="stats" id="stats"></div>
+
+  <div class="sum" id="sumView" hidden></div>
+  <div class="sum" id="pendView" hidden></div>
+  <div class="sum" id="statusView" hidden></div>
+
+  <div class="bar" id="bar">
+    <div class="field grow"><label for="q">Search name, address or type</label><input id="q" type="search" placeholder="e.g. nail salon"></div>
+    <div class="field" id="wGroup"><label for="fGroup" id="lGroup">Prio</label><select id="fGroup"></select></div>
+    <div class="field"><label for="fCity">City</label><select id="fCity"></select></div>
+    <div class="field"><label for="fInd">Industry</label><select id="fInd"></select></div>
+    <div class="field"><label for="fSize">Size</label><select id="fSize"></select></div>
+    <button id="reset" type="button">Clear filters</button>
+    <button id="resetRec" type="button">Reset recorders</button>
+    <button id="copy" type="button">Copy as CSV</button>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="count" id="sync" role="status">Loading shared recorder numbers…</div>
+
+  <div class="tablebox" id="tbox">
+    <table class="fit">
+      <colgroup><col style="width:19%"><col style="width:12%"><col style="width:5%"><col style="width:11%"><col style="width:17%"><col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:5%"></colgroup>
+      <thead><tr>
+        <th><button type="button" data-k="n">Business, Address, City</button></th>
+        <th><button type="button" data-k="i">Industry</button></th>
+        <th><button type="button" data-k="p">Prio</button></th>
+        <th><button type="button" data-k="s">Size</button></th>
+        <th>Tasks to Capture</th>
+        <th><button type="button" data-k="h">Est. Hrs and Shifts</button></th>
+        <th><button type="button" data-k="rc">Recorders</button></th>
+        <th><button type="button" data-k="dv">Devices to Allocate</button></th>
+        <th>Map</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>No leads match these filters.</div>
+  </div>
+
+  <div class="notes">
+    <h2>Before working these</h2>
+    <ul id="notes"></ul>
+  </div>
+  </div>
+</div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* The rail owns navigation: a report per group, that report's own tabs as sub-tabs.
+   The leads report keeps its original tab buttons (hidden); the rail drives them. */
+(function(){
+  const REPORTS = ["util","leads"];
+  const sec = {}, top = {}, subs = {};
+  REPORTS.forEach(k => {
+    sec[k] = document.getElementById("report-" + k);
+    top[k] = document.getElementById("top-" + k);
+    subs[k] = document.getElementById("subs-" + k);
+  });
+
+  let report = "leads";
+  let wantSub = null;        // sub asked for before the leads tabs exist
+  let leadsReady = false;
+
+  const subButtons = r => Array.from(subs[r].querySelectorAll("button"));
+
+  function writeHash(sub){
+    const h = "#" + report + (sub ? "-" + sub : "");
+    if (location.hash !== h) { try { location.hash = h; } catch (e) {} }
+  }
+
+  function markSub(r, sub){
+    subButtons(r).forEach(b => b.setAttribute("aria-current", b.dataset.sub === sub ? "true" : "false"));
+  }
+
+  function currentSub(r){
+    const b = subButtons(r).find(x => x.getAttribute("aria-current") === "true");
+    return b ? b.dataset.sub : null;
+  }
+
+  function pickSub(r, sub, scroll){
+    const btns = subButtons(r);
+    if (!btns.length) { wantSub = sub; return; }
+    const btn = btns.find(b => b.dataset.sub === sub) || btns[0];
+    if (r === "leads"){
+      const tab = document.getElementById("tab-" + btn.dataset.sub);
+      if (tab) tab.click();           // the observer below mirrors the result back onto the rail
+      else markSub(r, btn.dataset.sub);
+    } else {
+      markSub(r, btn.dataset.sub);
+      sec[r].querySelectorAll("[data-panel]").forEach(function(p){
+        p.hidden = p.dataset.panel !== btn.dataset.sub;
+      });
+    }
+    writeHash(btn.dataset.sub);
+    if (scroll) window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function openReport(r, sub, scroll){
+    if (REPORTS.indexOf(r) < 0) r = "leads";
+    report = r;
+    REPORTS.forEach(k => {
+      sec[k].hidden = k !== r;
+      subs[k].hidden = k !== r;
+      top[k].setAttribute("aria-expanded", String(k === r));
+    });
+    pickSub(r, sub || currentSub(r), scroll);
+  }
+
+  document.querySelectorAll(".navtop").forEach(b => {
+    b.addEventListener("click", () => openReport(b.dataset.report, null, true));
+  });
+  subs.util.addEventListener("click", e => {
+    const b = e.target.closest("button[data-sub]");
+    if (b) openReport("util", b.dataset.sub, true);
+  });
+  subs.leads.addEventListener("click", e => {
+    const b = e.target.closest("button[data-sub]");
+    if (b) { report = "leads"; pickSub("leads", b.dataset.sub, true); }
+  });
+
+  function readHash(scroll){
+    const h = (location.hash || "").replace(/^#/, "");
+    if (!h) return false;
+    const i = h.indexOf("-");
+    const r = i < 0 ? h : h.slice(0, i);
+    if (REPORTS.indexOf(r) < 0) return false;
+    openReport(r, i < 0 ? null : h.slice(i + 1), scroll);
+    return true;
+  }
+  window.addEventListener("hashchange", () => readHash(true));
+
+  // Mirror the leads report's own tab strip into the rail once its data has loaded.
+  document.addEventListener("leads:ready", function(){
+    leadsReady = true;
+    const strip = document.querySelector("#report-leads .tabs");
+    if (!strip) return;
+    const frag = document.createDocumentFragment();
+    strip.querySelectorAll("button.tab").forEach(tab => {
+      const key = tab.dataset.tab;
+      const small = tab.querySelector("small");
+      const label = (tab.childNodes[0] && tab.childNodes[0].nodeValue || key).trim();
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.report = "leads";
+      b.dataset.sub = key;
+      b.setAttribute("aria-current", tab.getAttribute("aria-selected") === "true" ? "true" : "false");
+      b.appendChild(document.createTextNode(label));
+      if (small){ const em = document.createElement("em"); em.textContent = small.textContent; b.appendChild(em); }
+      li.appendChild(b);
+      frag.appendChild(li);
+    });
+    subs.leads.appendChild(frag);
+
+    new MutationObserver(() => {
+      const sel = strip.querySelector('button.tab[aria-selected="true"]');
+      markSub("leads", sel ? sel.dataset.tab : null);
+    }).observe(strip, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
+
+    if (!readHash(false)) openReport("leads", wantSub, false);
+    else wantSub = null;
+  });
+
+  // Rail state before the data arrives, so the page is never blank or mis-highlighted.
+  if (!readHash(false)) openReport("leads", null, false);
+})();
+</script>
+
+<script>
+/* The lead lists are ~120KB of records, so they ship beside the page and load here. */
+(function(){
+  const boot = async function(){
+    let __D;
+    try {
+      const res = await fetch("leads-data.json");
+      if (!res.ok) throw new Error(res.status);
+      __D = await res.json();
+    } catch (e) {
+      const n = document.getElementById("notes");
+      if (n) n.innerHTML = "<li>The lead records could not be loaded. Reload the page to try again.</li>";
+      return;
+    }
+const SIZE_ORDER = ["Small","Small–Medium","Medium","Medium–Large","Large"];
+const COMMON = [
+  "Size is an estimate from public footprint (branches, facility type, how busy the listing is), not verified headcount or revenue.",
+  "Not checked against the CRM, so some may already be leads.",
+  "Types marked \"confirm\" were matched on listing names. Check the product line or fit on the first call.",
+  "Chains, franchises and government-run sites are left out, following the CRM lead rules.",
+  "Multiple Shifts? is a general remark by business type, not confirmed for each business: Likely = commonly runs 2 or more shifts, Possible = extended hours, staggered staff or seasonal second shift, Single shift = normally daytime only.",
+  "Recorders is an open field. It starts at my estimate (shown under the box) of people doing hands-on tasks who could wear a device. Type the real number and Devices to Allocate recalculates. A highlighted box is one you changed. Changes are saved on the page and show up for everyone who can open it. Saving needs Contributor access or higher. With view-only access the box still recalculates, but the change is not kept for others.",
+  "Devices to Allocate is strict and is not one device per recorder. Total recordable hours = recorders × the low end of the hours estimate. A business with under 4 total hours gets 0 devices. Otherwise it gets the fewest devices that can carry those hours at up to 8 hours per device in a shift, so recorders pass devices between them and every device records at least 4 hours a day.",
+  "For business types rated Likely to run multiple shifts, the device count is cut in half (rounded up), because the same device is handed to the next shift. Possible and Single shift types are not cut.",
+  "Tasks to Capture are suggestions by business type, not confirmed with each business. Check what they actually do on site.",
+  "Est. Hrs / Person / Day is my estimate of hands-on task time for one worker in a normal shift, by business type. It is not measured. Customer-driven shops depend on foot traffic, and event venues only on event days. Green is 6 hours or more, in line with the 6-hour Multicam daily target."
+];
+const REG = __D.reg;
+// One tab per area outside Metro Manila. These are all P0, so they have no Prio filter.
+function area(name){
+  return { sub: "P0 only", data: REG.filter(d => d.r === name), groupKey: null, groupOrder: [],
+    stats: d => [[d.length, "P0 leads"], [new Set(d.map(x => x.c)).size, "cities"], [new Set(d.map(x => x.t)).size, "business types"]] };
+}
+const TABS = {
+  mm: {
+    label: "Metro Manila, Bulacan, Laguna", sub: "P0 and P1", data: __D.mm,
+    groupKey: "p", groupLabel: "Prio", groupAll: "prio ratings", groupOrder: ["P0","P1"],
+    stats: d => [[d.length, "leads"], [d.filter(x => x.p === "P0").length, "P0, open and wanted"], [d.filter(x => x.p === "P1").length, "P1, pacing well"]].concat(["Metro Manila","Bulacan","Laguna"].map(a => [d.filter(x => x.ar === a).length, a])),
+    notes: COMMON.concat([
+      "The water refilling stations are my nearest match for Water Production.",
+      "P1 types are pacing well, so keep sign-ups at today's pace instead of pushing for more.",
+      "Construction company addresses are offices. Recording would happen at their project sites.",
+      "Bulacan covers Malolos, Meycauayan, Marilao, Bocaue, Santa Maria, San Jose del Monte, Baliwag, Plaridel, Bustos and Norzagaray. Laguna covers San Pedro, Biñan, Santa Rosa, Cabuyao and Calamba. Use the City filter, or search Bulacan or Laguna, to see one area.",
+      "The Meycauayan leather companies make and supply leather. Confirm whether they also make finished goods on site."
+    ])
+  },
+  cdo: Object.assign(area("CDO"), { label: "CDO", notes: COMMON.concat(["Covers Cagayan de Oro City, Tagoloan and Villanueva. Use the City filter to see one at a time.", "Tagoloan and Villanueva are small towns, so most shops there are single-site and small. No private funeral home or memorial park turned up in Villanueva."]) }),
+  isa: Object.assign(area("Isabela"), { label: "Isabela", notes: COMMON.concat([
+    "Isabela is read as Isabela province (Cauayan, Santiago, Ilagan and nearby towns), not Isabela City in Basilan.",
+    "Listings here are thinner on Google Maps, so these sizes are the least certain."
+  ]) }),
+  cebu: Object.assign(area("Cebu"), { label: "Cebu", notes: COMMON.concat(["Covers Cebu City, Mandaue and Danao."]) })
+};
+// Suggested hands-on tasks to record, by business type.
+const TASKS = {
+ "Badminton Store": "Racket stringing, grip replacement, shelf restocking",
+ "Hardware Store": "Cutting steel bars and lumber to size, paint mixing, loading materials for delivery, shelf restocking",
+ "Barber Shop": "Haircuts with clippers and scissors, shaving, station cleaning and tool sanitising",
+ "Billiard Hall": "Racking balls, table brushing and cloth care, cue tip repair",
+ "Boat Repair": "Hull scraping and sanding, welding, repainting, engine servicing",
+ "Book Store": "Shelving and restocking, price tagging, gift wrapping, cashier work",
+ "Boxing Gym": "Hand wrapping, mitt and bag drills with a coach, equipment setup and cleaning",
+ "Car Detailing": "Washing, interior vacuuming, polishing and buffing, coating application",
+ "Cemetery": "Lawn mowing and trimming, lot and tomb cleaning, lapida installation",
+ "Cemetery / Crematorium": "Lawn mowing and trimming, lot and tomb cleaning, lapida installation",
+ "Computer Repair": "Unit teardown, part replacement, soldering, cleaning and reassembly",
+ "Construction Company": "Rebar tying, formwork, concrete mixing and pouring, block laying (at project sites)",
+ "Electronics Factory": "Component assembly, soldering, testing, packing",
+ "Event Venue": "Table and chair setup, linen and centerpiece styling, stage and backdrop assembly, teardown",
+ "Football Field": "Turf brushing and upkeep, line marking, goal and cone setup",
+ "Funeral Home": "Chapel setup, flower arranging, casket polishing, hearse cleaning (not embalming)",
+ "Funeral Home / Crematorium": "Chapel setup, flower arranging, casket polishing, hearse cleaning (not embalming)",
+ "Furniture Reupholstery": "Fabric stripping, foam cutting, fabric cutting and sewing, stapling and fitting",
+ "Gym": "Equipment wipe-down and re-racking, machine maintenance, front-desk check-in",
+ "Hotel": "Bed making, room and bathroom cleaning, linen folding, restocking amenities",
+ "Laundry Shop": "Sorting, machine loading, folding, ironing, packing",
+ "Leather Goods": "Pattern cutting, edge skiving, stitching, edge finishing",
+ "Leather Workshop": "Pattern cutting, hand stitching, edge finishing, hardware setting",
+ "Logistics Fulfillment Center": "Picking, packing and sealing, labelling, pallet stacking",
+ "Machine Shop": "Lathe turning, milling, drilling, part measuring and deburring",
+ "Metal Fabrication Workshop": "Cutting, welding, grinding, bending and assembly",
+ "Motorcycle Repair": "Oil change, tire and brake service, chain adjustment, engine tune-up",
+ "Nail Salon": "Manicure and pedicure, gel application, nail art, tool sanitising",
+ "Packaging Factory": "Machine feeding, cutting and folding, bundling, packing and stacking",
+ "Perfume Store": "Decanting and bottle filling, labelling, boxing, shelf arranging",
+ "Pet Store": "Pet grooming and bathing, cage and tank cleaning, feeding, shelf restocking",
+ "Phone Accessories Store": "Screen protector and case fitting, shelf restocking, cashier work",
+ "Pillow Factory": "Fabric cutting, sewing, stuffing, sealing and packing",
+ "Plastic Bag Factory": "Film extrusion monitoring, cutting and sealing, counting, bundling and packing",
+ "Pottery Studio": "Wedging clay, wheel throwing, trimming, glazing, kiln loading",
+ "Print Shop": "Printer loading, paper cutting, laminating, binding, packing orders",
+ "Renovation Company": "Tiling, painting, carpentry, plumbing and electrical fit-out (at client sites)",
+ "Rice Mill Factory": "Drying and raking palay, mill feeding, sacking and weighing, sack stacking",
+ "Rug Store": "Rug unrolling and display, measuring and cutting, edge binding, rolling and wrapping",
+ "Sewing Factory": "Fabric cutting, machine sewing, pressing, trimming, folding and packing",
+ "Shoe Manufacturing": "Upper cutting and stitching, lasting, sole attaching, finishing and boxing",
+ "Sign Shop": "Vinyl cutting and weeding, sticker application, acrylic cutting, frame assembly",
+ "Sports Store": "Racket stringing, ball inflating, shelf restocking, cashier work",
+ "Stationery Store": "Shelf restocking, order bundling and packing, price tagging, cashier work",
+ "Textile Soft Goods Manufacturing": "Loom or knitting machine tending, fabric inspection, cutting, rolling and packing",
+ "Toy Store": "Unboxing and shelving, price tagging, gift wrapping, cashier work",
+ "Water Production": "Container washing, filling and capping, sealing, loading for delivery",
+ "Woodworking Shop": "Measuring and cutting, planing and sanding, joinery and assembly, varnishing",
+ "Wrap Shop": "Surface prep and cleaning, vinyl cutting, wrap application with heat gun and squeegee, trimming"
+};
+// Estimated hands-on task hours per person per day, by business type: [low, high].
+const HOURS = {"Badminton Store": [2, 4], "Barber Shop": [4, 6], "Billiard Hall": [2, 3], "Boat Repair": [6, 7], "Book Store": [3, 5], "Boxing Gym": [3, 5], "Car Detailing": [5, 7], "Cemetery": [5, 6], "Cemetery / Crematorium": [5, 6], "Computer Repair": [4, 6], "Construction Company": [6, 8], "Electronics Factory": [7, 8], "Event Venue": [3, 5], "Football Field": [2, 3], "Funeral Home": [2, 4], "Funeral Home / Crematorium": [2, 4], "Furniture Reupholstery": [6, 7], "Gym": [2, 4], "Hardware Store": [4, 6], "Hotel": [5, 7], "Laundry Shop": [5, 7], "Leather Goods": [6, 7], "Leather Workshop": [5, 7], "Logistics Fulfillment Center": [6, 8], "Machine Shop": [6, 7], "Metal Fabrication Workshop": [6, 7], "Motorcycle Repair": [5, 7], "Nail Salon": [4, 6], "Packaging Factory": [7, 8], "Perfume Store": [3, 5], "Pet Store": [4, 6], "Phone Accessories Store": [3, 5], "Pillow Factory": [7, 8], "Plastic Bag Factory": [7, 8], "Pottery Studio": [4, 6], "Print Shop": [5, 7], "Renovation Company": [6, 8], "Rice Mill Factory": [6, 8], "Rug Store": [2, 4], "Sewing Factory": [7, 8], "Shoe Manufacturing": [7, 8], "Sign Shop": [5, 7], "Sports Store": [3, 5], "Stationery Store": [3, 5], "Textile Soft Goods Manufacturing": [7, 8], "Toy Store": [3, 5], "Water Production": [5, 7], "Woodworking Shop": [6, 7], "Wrap Shop": [5, 7]};
+const hrs = d => HOURS[d.t.replace(/ \(.*\)$/, "")] || null;
+const hrsText = d => { const x = hrs(d); return x ? x[0] + "–" + x[1] + " hrs" : ""; };
+const hrsClass = d => { const x = hrs(d); const mid = x ? (x[0] + x[1]) / 2 : 0; return mid >= 6 ? "sz3" : mid >= 4.5 ? "sz2" : "sz1"; };
+// Estimated recorders = people doing hands-on tasks who could wear a device (not total headcount):
+// a base by size tier, scaled by how labour-heavy the business type is.
+const SIZE_BASE = {"Small":2,"Small–Medium":4,"Medium":6,"Medium–Large":10,"Large":15};
+const HEAVY = ["Sewing Factory","Plastic Bag Factory","Pillow Factory","Rice Mill Factory","Packaging Factory","Shoe Manufacturing","Electronics Factory","Textile Soft Goods Manufacturing","Construction Company","Logistics Fulfillment Center","Boat Repair","Metal Fabrication Workshop"];
+const LIGHT = ["Book Store","Toy Store","Perfume Store","Stationery Store","Rug Store","Phone Accessories Store","Sports Store","Badminton Store","Billiard Hall","Football Field","Gym"];
+const MIN_HRS = 4; // strict floor: every allocated device must record at least this many hours a day
+const CAP_HRS = 8; // the most one device can record in a single shift, passed between recorders
+const baseType = d => d.t.replace(/ \(.*\)$/, "");
+const recEst = d => { const t = baseType(d), f = HEAVY.includes(t) ? 2 : LIGHT.includes(t) ? 0.5 : 1; return Math.max(1, Math.round(SIZE_BASE[d.s] * f)); };
+// Recorders typed into the page win over the estimate. They are kept in this browser only.
+const KEY = "ph-leads-recorders-v1";
+let USER_REC = {};
+try { USER_REC = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { USER_REC = {}; }
+const saveRec = () => { if (db) return; try { localStorage.setItem(KEY, JSON.stringify(USER_REC)); } catch (e) {} };
+// Shared store: one small document per business at recorders/<place id>, body {n}. Everyone who opens the page
+// reads it live; people with Contributor access or higher can change it.
+let db = null;
+const dirty = {}, timers = {}, chain = {};
+const setSync = t => { const el = document.getElementById("sync"); if (el) el.textContent = t; };
+function queueWrite(id){
+  dirty[id] = true;
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(() => {
+    const v = USER_REC[id], ref = db.collection("recorders").doc(id);
+    chain[id] = (chain[id] || Promise.resolve())
+      .then(() => v === undefined ? ref.delete() : ref.set({n: v}))
+      .then(() => { if (USER_REC[id] === v) delete dirty[id]; })
+      .catch(e => {
+        delete dirty[id];
+        setSync(e && e.code === "invalid_argument"
+          ? "You have view-only access, so your recorder changes are not saved for other people. Ask the page owner for Contributor access."
+          : "The last recorder change could not be saved. Check your connection and type it again.");
+      });
+  }, 600);
+}
+function applyShared(snap){
+  const next = {};
+  snap.docs.forEach(s => { const b = s.data() || {}, n = Number(b.n); if (Number.isFinite(n) && n >= 0 && n <= 9999) next[s.id] = Math.floor(n); });
+  Object.keys(dirty).forEach(id => { if (USER_REC[id] === undefined) delete next[id]; else next[id] = USER_REC[id]; });
+  USER_REC = next;
+  refreshRecorders();
+}
+// Bring the visible rows and totals in line with the latest recorder numbers, leaving the box being typed in alone.
+function refreshRecorders(){
+  if (tab === "sum") return document.querySelector("#sumView .calcin") ? refreshCalc() : renderSummary();
+  if (tab === "pend") return refreshPend();
+  if (tab === "status") return;
+  document.querySelectorAll("#rows .recin").forEach(el => {
+    const d = T().data.find(x => idOf(x) === el.dataset.id);
+    if (!d) return;
+    if (el !== document.activeElement) el.value = rec(d);
+    el.classList.toggle("edited", USER_REC[idOf(d)] !== undefined);
+    const cell = el.closest("tr").querySelector(".devc");
+    if (cell) cell.innerHTML = devCell(d);
+  });
+  drawStats();
+}
+async function startShared(){
+  if (!window.claude || !window.claude.use) return setSync("Recorder changes are saved in this browser only.");
+  let ready = false;
+  const timer = setTimeout(() => { if (!ready) setSync("Shared recorder numbers can't be reached yet. Showing estimates and anything typed in this browser."); }, 10000);
+  let store = null;
+  try { store = await window.claude.use("db"); } catch (e) { store = null; }
+  if (!store) { clearTimeout(timer); return setSync("Recorder changes are saved in this browser only."); }
+  const local = USER_REC;
+  store.collection("recorders").onSnapshot(snap => {
+    const first = !db;
+    db = store;
+    if (!snap.metadata.fromCache && !ready) {
+      ready = true; clearTimeout(timer);
+      setSync("Recorder changes are saved for everyone who can open this page.");
+    }
+    applyShared(snap);
+    if (first) {
+      // Carry over numbers typed in this browser before sharing was switched on, without overwriting shared ones.
+      Object.keys(local).forEach(id => { if (USER_REC[id] === undefined) { USER_REC[id] = local[id]; queueWrite(id); } });
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      refreshRecorders();
+    }
+  }, () => { clearTimeout(timer); db = null; setSync("Shared recorder numbers are unavailable right now. Changes are saved in this browser only."); });
+}
+const idOf = d => d.u.split("query_place_id=")[1];
+const rec = d => { const v = USER_REC[idOf(d)]; return v === undefined ? recEst(d) : v; };
+const devCell = d => '<span class="pill ' + (dev(d) ? 'prio' : 'zero') + '">' + dev(d) + '</span><div class="small">' + (dev(d) ? '≈ ' + (Math.round(devHrs(d) * 10) / 10) + ' hrs per device' + (shift(d)[0] === 'Likely' ? ', over 2 shifts' : '') : 'under ' + MIN_HRS + ' hrs in total') + '</div>';
+// Devices are shared, not one per recorder. Total recordable hours = recorders x the low end of the hours estimate.
+// Under 4 total hours, no device. Otherwise use the fewest devices that can carry those hours at up to 8 hours each,
+// so every device is filled as far as possible and never drops below 4. Likely multi-shift businesses hand the
+// same devices to the next shift, so their count is cut in half (rounded up).
+const totalHrs = d => { const x = hrs(d); return x ? rec(d) * x[0] : 0; };
+const dev = d => { const t = totalHrs(d); if (t < MIN_HRS) return 0; let n = Math.ceil(t / CAP_HRS); if (shift(d)[0] === "Likely") n = Math.ceil(n / 2); return n; };
+const devHrs = d => dev(d) ? totalHrs(d) / dev(d) : 0;
+// Whether a business type could run more than one shift a day: [level, remark].
+const SHIFTS = {
+ "Plastic Bag Factory": [
+  "Likely",
+  "Extrusion lines often run 24 hours in 2–3 shifts"
+ ],
+ "Packaging Factory": [
+  "Likely",
+  "Production lines commonly run 2–3 shifts"
+ ],
+ "Textile Soft Goods Manufacturing": [
+  "Likely",
+  "Looms and knitting machines commonly run 2–3 shifts"
+ ],
+ "Electronics Factory": [
+  "Likely",
+  "Assembly lines commonly run 2–3 shifts"
+ ],
+ "Logistics Fulfillment Center": [
+  "Likely",
+  "Day and night shifts are common, more in peak sale periods"
+ ],
+ "Hotel": [
+  "Likely",
+  "Open 24 hours. Front desk runs 3 shifts, housekeeping is mostly day with a smaller evening crew"
+ ],
+ "Funeral Home": [
+  "Likely",
+  "Open 24 hours for wakes, with staff on rotating shifts"
+ ],
+ "Rice Mill Factory": [
+  "Likely",
+  "Often adds a second shift in harvest and milling season"
+ ],
+ "Sewing Factory": [
+  "Possible",
+  "Usually one shift with overtime. Larger factories add a second shift on rush orders"
+ ],
+ "Shoe Manufacturing": [
+  "Possible",
+  "Usually one shift with overtime in peak season"
+ ],
+ "Pillow Factory": [
+  "Possible",
+  "Usually one shift with overtime on large orders"
+ ],
+ "Laundry Shop": [
+  "Possible",
+  "Long opening hours. Busy or 24-hour shops run 2 staggered shifts"
+ ],
+ "Car Detailing": [
+  "Possible",
+  "Some shops open 24 hours or late and run 2 shifts"
+ ],
+ "Gym": [
+  "Possible",
+  "Opens early to late, so staff split into morning and evening shifts"
+ ],
+ "Boxing Gym": [
+  "Possible",
+  "Morning and evening sessions, with coaches on split shifts"
+ ],
+ "Billiard Hall": [
+  "Possible",
+  "Opens afternoon to late night, sometimes 2 shifts"
+ ],
+ "Event Venue": [
+  "Possible",
+  "Event-driven. Day and evening events on the same day mean 2 crews"
+ ],
+ "Barber Shop": [
+  "Possible",
+  "Mall or late-closing shops stagger barbers across 2 shifts"
+ ],
+ "Nail Salon": [
+  "Possible",
+  "Mall or late-closing salons stagger staff across 2 shifts"
+ ],
+ "Construction Company": [
+  "Possible",
+  "Mostly day shift. Night work for concrete pours or rushed projects"
+ ],
+ "Boat Repair": [
+  "Possible",
+  "Mostly day shift. Overtime or a night crew on rush dry-dock jobs"
+ ],
+ "Metal Fabrication Workshop": [
+  "Possible",
+  "Mostly day shift. Overtime on rush orders"
+ ],
+ "Print Shop": [
+  "Possible",
+  "Mostly day shift. Overtime or a night run in election, graduation and holiday peaks"
+ ],
+ "Water Production": [
+  "Possible",
+  "Mostly day shift. Larger plants run a second filling shift"
+ ],
+ "Pet Store": [
+  "Possible",
+  "Mall branches stagger staff across opening hours"
+ ],
+ "Toy Store": [
+  "Possible",
+  "Mall branches stagger staff across opening hours"
+ ],
+ "Book Store": [
+  "Possible",
+  "Mall branches stagger staff across opening hours"
+ ],
+ "Sports Store": [
+  "Possible",
+  "Mall branches stagger staff across opening hours"
+ ],
+ "Phone Accessories Store": [
+  "Possible",
+  "Mall stalls stagger staff across opening hours"
+ ],
+ "Stationery Store": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Sign Shop": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Computer Repair": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Machine Shop": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Hardware Store": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Renovation Company": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Motorcycle Repair": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Woodworking Shop": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Badminton Store": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Football Field": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Rug Store": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Cemetery": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Leather Workshop": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Wrap Shop": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Funeral Home / Crematorium": [
+  "Likely",
+  "Open 24 hours for wakes, with staff on rotating shifts"
+ ],
+ "Cemetery / Crematorium": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Furniture Reupholstery": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Leather Goods": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Pottery Studio": [
+  "Single shift",
+  "Normally one daytime shift"
+ ],
+ "Perfume Store": [
+  "Single shift",
+  "Normally one daytime shift"
+ ]
+};
+const shift = d => SHIFTS[baseType(d)] || ["Single shift", "Normally one daytime shift"];
+const shiftClass = d => shift(d)[0] === "Likely" ? "sz3" : shift(d)[0] === "Possible" ? "sz2" : "sz1";
+const shiftCell = d => '<span class="pill ' + shiftClass(d) + '">' + esc(shift(d)[0]) + '</span><div class="small">' + esc(shift(d)[1]) + '</div>';
+const tasks = d => TASKS[d.t.replace(/ \(.*\)$/, "")] || "";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tab = "mm", sortKey = null, sortDir = 1;
+const T = () => TABS[tab];
+
+function fill(sel, label, values){
+  sel.innerHTML = '<option value="">All ' + label + '</option>' + values.map(v => '<option>' + esc(v) + '</option>').join('');
+}
+const uniq = k => [...new Set(T().data.map(d => d[k]))].sort((a,b) => a.localeCompare(b));
+function sizeClass(s){ const i = SIZE_ORDER.indexOf(s); return i <= 1 ? "sz1" : i === 2 ? "sz2" : "sz3"; }
+
+function current(){
+  const t = T(), q = $("q").value.trim().toLowerCase(), g = $("fGroup").value, c = $("fCity").value, i = $("fInd").value, s = $("fSize").value;
+  let out = t.data.filter(d => (!t.groupKey || !g || d[t.groupKey] === g) && (!c || d.c === c) && (!i || d.i === i) && (!s || d.s === s) &&
+    (!q || (d.n + " " + d.a + " " + d.c + " " + d.i + " " + d.t + " " + (d.r || "") + " " + (d.ar || "") + " " + tasks(d)).toLowerCase().includes(q)));
+  // Groups keep their order (P0 above P1, or CDO, Isabela, Cebu); a column sort applies inside each group.
+  const rank = d => t.groupKey ? t.groupOrder.indexOf(d[t.groupKey]) : 0;
+  return out.slice().sort((x,y) => {
+    if (sortKey === "p" && t.groupKey === "p") return (rank(x) - rank(y)) * sortDir;
+    const g2 = rank(x) - rank(y);
+    if (g2 || !sortKey) return g2;
+    if (sortKey === "h") return ((hrs(y)[0] + hrs(y)[1]) - (hrs(x)[0] + hrs(x)[1])) * sortDir;
+    if (sortKey === "sh") { const o = ["Likely","Possible","Single shift"]; return (o.indexOf(shift(x)[0]) - o.indexOf(shift(y)[0])) * sortDir; }
+    if (sortKey === "rc") return (rec(y) - rec(x)) * sortDir;
+    if (sortKey === "dv") return (dev(y) - dev(x)) * sortDir;
+    if (sortKey === "s") return (SIZE_ORDER.indexOf(x.s) - SIZE_ORDER.indexOf(y.s)) * sortDir;
+    return x[sortKey].localeCompare(y[sortKey]) * sortDir;
+  });
+}
+
+function render(){
+  const list = current();
+  $("rows").innerHTML = list.map((d, k) =>
+    '<tr><td><div class="name">' + esc(d.n) + '</div><div class="small">' + esc(d.a) + '</div><div class="small city">' + esc(d.c) + '</div></td>' +
+    '<td>' + esc(d.i) + '<div class="small">' + esc(d.t) + '</div></td>' +
+    '<td><span class="pill prio' + (d.p === "P1" ? " p1" : "") + '">' + esc(d.p) + '</span></td>' +
+    '<td><span class="pill ' + sizeClass(d.s) + '">' + esc(d.s) + '</span><div class="small">' + esc(d.b) + '</div></td>' +
+    '<td>' + esc(tasks(d)) + '</td>' +
+    '<td><span class="pill ' + hrsClass(d) + '">' + esc(hrsText(d)) + '</span> <span class="pill ' + shiftClass(d) + '">' + esc(shift(d)[0] === "Single shift" ? "1 shift" : shift(d)[0] + " multi-shift") + '</span><div class="small">' + esc(shift(d)[1]) + '</div></td>' +
+    '<td><input class="recin' + (USER_REC[idOf(d)] === undefined ? '' : ' edited') + '" type="number" min="0" max="999" step="1" inputmode="numeric" data-id="' + esc(idOf(d)) + '" id="rec-' + esc(idOf(d)) + '" value="' + rec(d) + '" aria-label="Recorders for ' + esc(d.n) + '"><div class="small">est. ' + recEst(d) + '</div></td>' +
+    '<td class="devc">' + devCell(d) + '</td>' +
+    '<td><a class="map" href="' + esc(d.u) + '" target="_blank" rel="noopener">Maps</a></td></tr>'
+  ).join("");
+  $("empty").hidden = list.length > 0;
+  $("count").textContent = "Showing " + list.length + " of " + T().data.length + " leads";
+}
+
+function drawStats(){
+  const t = T();
+  $("stats").innerHTML = t.stats(t.data).map(x => '<div class="stat"><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>').join("");
+}
+// Typing a recorder count recomputes that row's devices and the totals without redrawing the table.
+function onRecInput(e){
+  const el = e.target;
+  if (!el || !el.dataset || !el.dataset.id) return;
+  const d = T().data.find(x => idOf(x) === el.dataset.id);
+  if (!d) return;
+  const v = el.value === "" ? NaN : Math.floor(Number(el.value));
+  if (isNaN(v) || v < 0) delete USER_REC[idOf(d)]; else USER_REC[idOf(d)] = Math.min(v, 999);
+  if (db) queueWrite(idOf(d)); else saveRec();
+  el.classList.toggle("edited", USER_REC[idOf(d)] !== undefined);
+  const cell = el.closest("tr").querySelector(".devc");
+  if (cell) cell.innerHTML = devCell(d);
+  drawStats();
+}
+function show(name){
+  tab = name; sortKey = null; sortDir = 1;
+  Object.keys(TABS).concat(["sum","pend","status"]).forEach(k => $("tab-" + k).setAttribute("aria-selected", k === name ? "true" : "false"));
+  const isSum = name === "sum", isPend = name === "pend", isStatus = name === "status";
+  ["bar","count","tbox"].forEach(id => $(id).hidden = isSum || isPend || isStatus);
+  $("sync").hidden = isSum || isStatus;
+  $("statusView").hidden = !isStatus;
+  $("sumView").hidden = !isSum;
+  $("pendView").hidden = !isPend;
+  document.querySelector(".wrap").classList.add("wide"); // every tab uses the full window width
+  if (isSum) return renderSummary();
+  if (isPend) return renderPend();
+  if (isStatus) return renderStatus();
+  const t = T();
+  $("q").value = "";
+  $("wGroup").hidden = !t.groupKey;
+  $("fGroup").value = "";
+  if (t.groupKey){ $("lGroup").textContent = t.groupLabel; fill($("fGroup"), t.groupAll, t.groupOrder); }
+  fill($("fCity"), "cities", uniq("c"));
+  fill($("fInd"), "industries", uniq("i"));
+  fill($("fSize"), "sizes", SIZE_ORDER.filter(s => t.data.some(d => d.s === s)));
+  drawStats();
+  $("notes").innerHTML = t.notes.map(n => '<li>' + esc(n) + '</li>').join("");
+  render();
+}
+
+const LOCS = [["mm","Metro Manila, Bulacan, Laguna"],["cdo","CDO"],["isa","Isabela"],["cebu","Cebu"]];
+// Summary tab = calculator. One row per business type. Recorders starts at the total of that type's leads
+// and can be typed over; devices then follow the same strict rule, applied to the typed number.
+const sumType = d => baseType(d).replace(/ \/ Crematorium$/, "");
+const calcKey = (p, t) => "type." + p + "." + t.replace(/[^A-Za-z0-9]+/g, "-");
+function sumRows(){
+  const all = [];
+  LOCS.forEach(([k, name]) => TABS[k].data.forEach(d => all.push(Object.assign({loc: name}, d))));
+  const out = {all};
+  ["P0","P1"].forEach(p => {
+    const g = {};
+    all.filter(d => d.p === p).forEach(d => { const t = sumType(d); const x = g[t] || (g[t] = {t, p, key: calcKey(p, t), n: 0, rc0: 0, dv0: 0, h0: 0, loc: {}, d}); x.n++; x.rc0 += rec(d); x.dv0 += dev(d); x.h0 += totalHrs(d); x.loc[d.loc] = (x.loc[d.loc] || 0) + 1; });
+    out[p] = Object.values(g).sort((a, b) => (hrs(b.d)[0] + hrs(b.d)[1]) - (hrs(a.d)[0] + hrs(a.d)[1]) || b.n - a.n || a.t.localeCompare(b.t));
+    out[p].forEach(x => {
+      const typed = USER_REC[x.key];
+      x.typed = typed !== undefined;
+      if (!x.typed) { x.rc = x.rc0; x.dv = x.dv0; x.th = x.h0; return; }
+      x.rc = typed; x.th = typed * hrs(x.d)[0];
+      let n = x.th < MIN_HRS ? 0 : Math.ceil(x.th / CAP_HRS);
+      if (n && shift(x.d)[0] === "Likely") n = Math.ceil(n / 2);
+      x.dv = n;
+    });
+  });
+  return out;
+}
+const calcDevCell = x => '<span class="pill ' + (x.dv ? 'prio' : 'zero') + '">' + x.dv + '</span><div class="small">' + (x.dv ? '≈ ' + (Math.round(x.th / x.dv * 10) / 10) + ' hrs per device' + (shift(x.d)[0] === 'Likely' ? ', over 2 shifts' : '') : 'under ' + MIN_HRS + ' hrs in total') + '</div>';
+function sumStats(r){
+  const rows = r.P0.concat(r.P1), tot = (list, k) => list.reduce((a, x) => a + x[k], 0);
+  $("stats").innerHTML = [[r.all.length, "leads"], [r.all.filter(d => d.p === "P0").length, "P0, open and wanted"], [r.all.filter(d => d.p === "P1").length, "P1, pacing well"]]
+    .map(x => '<div class="stat"><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>').join("");
+  ["P0","P1"].forEach(p => { const a = document.getElementById("tot-rc-" + p), b = document.getElementById("tot-dv-" + p); if (a) a.textContent = tot(r[p], "rc"); if (b) b.textContent = tot(r[p], "dv"); });
+}
+function renderSummary(){
+  const r = sumRows();
+  const section = (p, title) => {
+    const list = r[p];
+    return '<section><h2>' + esc(title) + ' · ' + r.all.filter(d => d.p === p).length + ' leads, ' + list.length + ' business types</h2><div class="tablebox"><table><thead><tr>' +
+      '<th>Business Type</th><th class="n">Leads</th><th>Where</th><th>Tasks to Capture</th><th>Est. Hrs / Person / Day</th><th>Multiple Shifts?</th><th>Recorders (editable)</th><th>Devices to Allocate</th></tr></thead><tbody>' +
+      list.map(x => '<tr><td class="name">' + esc(x.t) + '</td><td class="n">' + x.n + '</td>' +
+        '<td class="small">' + LOCS.filter(l => x.loc[l[1]]).map(l => esc(l[1]) + ' ' + x.loc[l[1]]).join(', ') + '</td>' +
+        '<td class="tasks">' + esc(tasks(x.d)) + '</td>' +
+        '<td><span class="pill ' + hrsClass(x.d) + '">' + esc(hrsText(x.d)) + '</span></td>' +
+        '<td class="shiftc">' + shiftCell(x.d) + '</td>' +
+        '<td><input class="recin calcin' + (x.typed ? ' edited' : '') + '" type="number" min="0" max="9999" step="1" inputmode="numeric" data-key="' + esc(x.key) + '" id="calc-' + esc(x.key) + '" value="' + x.rc + '" aria-label="Recorders for ' + esc(x.t) + '"><div class="small">from leads: ' + x.rc0 + '</div></td>' +
+        '<td class="devc">' + calcDevCell(x) + '</td></tr>').join("") +
+      '</tbody><tfoot><tr><td>Total</td><td class="n">' + list.reduce((a, x) => a + x.n, 0) + '</td><td></td><td></td><td></td><td></td><td id="tot-rc-' + p + '"></td><td id="tot-dv-' + p + '"></td></tr></tfoot></table></div></section>';
+  };
+  const locRows = LOCS.map(([k, name]) => { const d = TABS[k].data; const c = p => d.filter(x => x.p === p).length;
+    return '<tr><td class="name">' + esc(name) + '</td><td class="n">' + c("P0") + '</td><td class="n">' + c("P1") + '</td><td class="n">' + d.reduce((a, x) => a + rec(x), 0) + '</td><td class="n">' + d.reduce((a, x) => a + dev(x), 0) + '</td></tr>'; }).join("");
+  $("sumView").innerHTML =
+    '<div class="bar"><p class="sub" style="flex:1 1 320px">Calculator: type the number of recorders for a business type and Devices to Allocate recalculates straight away.</p><button id="resetCalc" type="button">Reset calculator</button></div>' +
+    section("P0", "P0: Open and wanted") + section("P1", "P1: Pacing well") +
+    '<section><h2>By location, from the location tabs</h2><div class="tablebox"><table style="min-width:520px"><thead><tr><th>Location</th><th class="n">P0 Leads</th><th class="n">P1 Leads</th><th class="n">Recorders</th><th class="n">Devices to Allocate</th></tr></thead><tbody>' + locRows + '</tbody></table></div></section>';
+  sumStats(r);
+  $("notes").innerHTML = COMMON.concat([
+    "This tab is a calculator by business type. Recorders starts at the total from that type's leads. Until you type over it, devices are the sum of the per-business allocations on the location tabs.",
+    "Once you type a number, devices are worked out on that number directly: recorders × the low end of the hours estimate ÷ 8 hours per device, rounded up, 0 if the total is under 4 hours, and cut in half for types rated Likely to run multiple shifts. A typed number here does not change the location tabs or the By location table.",
+    "Rows are sorted from the most to the fewest estimated hours."
+  ]).map(n => '<li>' + esc(n) + '</li>').join("");
+}
+// Typing in the calculator updates that row and the totals without redrawing, so the cursor stays put.
+function onCalcInput(e){
+  const el = e.target;
+  if (el && el.id === "resetCalc") return;
+  if (!el || !el.dataset || !el.dataset.key) return;
+  const key = el.dataset.key, v = el.value === "" ? NaN : Math.floor(Number(el.value));
+  if (isNaN(v) || v < 0) delete USER_REC[key]; else USER_REC[key] = Math.min(v, 9999);
+  if (db) queueWrite(key); else saveRec();
+  refreshCalc();
+}
+function refreshCalc(){
+  const r = sumRows(), by = {};
+  r.P0.concat(r.P1).forEach(x => by[x.key] = x);
+  document.querySelectorAll("#sumView .calcin").forEach(el => {
+    const x = by[el.dataset.key];
+    if (!x) return;
+    if (el !== document.activeElement) el.value = x.rc;
+    el.classList.toggle("edited", x.typed);
+    const cell = el.closest("tr").querySelector(".devc");
+    if (cell) cell.innerHTML = calcDevCell(x);
+  });
+  sumStats(r);
+}
+$("sumView").addEventListener("input", onCalcInput);
+$("sumView").addEventListener("click", e => {
+  if (!e.target || e.target.id !== "resetCalc") return;
+  Object.keys(USER_REC).forEach(k => { if (k.indexOf("type.") === 0) { delete USER_REC[k]; if (db) queueWrite(k); } });
+  saveRec(); renderSummary();
+});
+$("tab-sum").addEventListener("click", () => show("sum"));
+// ---- Pending for Onboarding: businesses from the team's sheet, graded and sized with the Summary tab's rule ----
+const PEND = __D.pend;
+const PPROF = {"Construction": ["Construction Company", 6, 8, "Possible", "Mostly day shift. Night work for concrete pours or rushed projects"], "Renovation": ["Renovation Company", 6, 8, "Single shift", "Normally one daytime shift"], "MetalFab": ["Metal Fabrication Workshop", 6, 7, "Possible", "Mostly day shift. Overtime on rush orders"], "Packaging": ["Packaging Factory", 7, 8, "Likely", "Production lines commonly run 2–3 shifts"], "Plastic": ["Plastic Factory", 7, 8, "Likely", "Moulding and extrusion lines often run 2–3 shifts"], "Leather": ["Leather Goods", 6, 7, "Single shift", "Normally one daytime shift"], "Sewing": ["Sewing / Garments", 7, 8, "Possible", "Usually one shift with overtime. Larger factories add a second shift on rush orders"], "Print": ["Print Shop", 5, 7, "Possible", "Mostly day shift. Overtime or a night run in peak seasons"], "Repair": ["Repair Services", 5, 7, "Single shift", "Normally one daytime shift"], "Appliance": ["Appliance Repair", 4, 6, "Single shift", "Normally one daytime shift"], "CarDetail": ["Car Detailing", 5, 7, "Possible", "Some shops open 24 hours or late and run 2 shifts"], "AutoRepair": ["Auto Repair", 5, 7, "Single shift", "Normally one daytime shift"], "MotoRepair": ["Motorcycle Repair", 5, 7, "Single shift", "Normally one daytime shift"], "MotoDetail": ["Motorcycle Detailing", 4, 6, "Single shift", "Normally one daytime shift"], "Wood": ["Woodworking Shop", 6, 7, "Single shift", "Normally one daytime shift"], "Food": ["Food and Beverage", 5, 7, "Possible", "Prep often starts early. Busy shops run 2 staggered shifts"], "Packhouse": ["Produce Packhouse", 6, 7, "Possible", "Often an early-morning shift, with a second one in peak supply"], "Electric": ["Electrician", 5, 7, "Single shift", "Normally one daytime shift"], "Water": ["Water Production", 5, 7, "Possible", "Mostly day shift. Larger plants run a second filling shift"], "Computer": ["Computer Repair", 4, 6, "Single shift", "Normally one daytime shift"], "Hotel": ["Hotel", 5, 7, "Likely", "Open 24 hours. Front desk runs 3 shifts, housekeeping is mostly day with a smaller evening crew"], "Recycling": ["Recycling Center", 6, 7, "Single shift", "Normally one daytime shift"], "Logistics": ["Logistics Center", 6, 8, "Likely", "Day and night shifts are common"], "Shoe": ["Shoe Repair / Footwear", 6, 7, "Possible", "Usually one shift with overtime in peak season"], "Paint": ["Paint Shop", 3, 5, "Single shift", "Normally one daytime shift"], "Handcraft": ["Handcraft Workshop", 6, 7, "Single shift", "Normally one daytime shift"], "Grocery": ["Grocery Store", 3, 5, "Possible", "Long opening hours, with staff staggered across them"], "Airport": ["Airport", 5, 7, "Possible", "Operations follow flight hours, sometimes 2 shifts"]}; // industry profile: [label, low hrs, high hrs, shift level, shift remark]
+const WEEKS = ["Nov 2-8","Nov 9-15","Nov 16-22","Nov 23-29"];
+const pRec = d => { const v = USER_REC[d.k]; return v !== undefined ? v : (d.tg === null ? 0 : d.tg); };
+const pCalc = d => { // same rule as the Summary calculator
+  const f = PPROF[d.pf], th = pRec(d) * f[1];
+  let n = th < MIN_HRS ? 0 : Math.ceil(th / CAP_HRS);
+  if (n && f[3] === "Likely") n = Math.ceil(n / 2);
+  return {n, th};
+};
+const pDevCell = d => { const c = pCalc(d), f = PPROF[d.pf]; return '<span class="pill ' + (c.n ? 'prio' : 'zero') + '">' + c.n + '</span><div class="small">' + (c.n ? '≈ ' + (Math.round(c.th / c.n * 10) / 10) + ' hrs per device' + (f[3] === 'Likely' ? ', over 2 shifts' : '') : (pRec(d) ? 'under ' + MIN_HRS + ' hrs in total' : 'no recorders yet')) + '</div>'; };
+const pPrioClass = p => p === "P0" ? "prio" : p === "P1" ? "prio p1" : p === "P2" ? "warn" : "zero";
+const pHrsClass = f => { const mid = (f[1] + f[2]) / 2; return mid >= 6 ? "sz3" : mid >= 4.5 ? "sz2" : "sz1"; };
+const pShiftClass = f => f[3] === "Likely" ? "sz3" : f[3] === "Possible" ? "sz2" : "sz1";
+function pendList(){
+  const q = (document.getElementById("pq") || {}).value || "", pr = (document.getElementById("pPrio") || {}).value || "", st = (document.getElementById("pStat") || {}).value || "", sd = (document.getElementById("pSdr") || {}).value || "";
+  const s = q.trim().toLowerCase();
+  return PEND.filter(d => (!pr || d.p === pr) && (!st || d.ws === st) && (!sd || d.sdr === sd) && (!s || (d.n + " " + d.ind + " " + d.loc + " " + d.sdr + " " + PPROF[d.pf][0]).toLowerCase().includes(s)));
+}
+function pendTotals(list){ return {n: list.length, rc: list.reduce((a, d) => a + pRec(d), 0), dv: list.reduce((a, d) => a + pCalc(d).n, 0), gr: list.reduce((a, d) => a + (d.gr || 0), 0)}; }
+const pGroupText = (w, t) => esc(w) + ' · ' + t.n + ' businesses · ' + t.rc + ' recorders · ' + t.dv + ' devices to allocate · ' + t.gr + ' device to grant in sheet';
+function renderPendBody(){
+  const list = pendList();
+  let html = "";
+  WEEKS.forEach(w => {
+    const g = list.filter(d => d.w === w);
+    if (!g.length) return;
+    html += '<tr class="grp"><td colspan="8" data-week="' + esc(w) + '">' + pGroupText(w, pendTotals(g)) + '</td></tr>';
+    html += g.map((d, i) => { const f = PPROF[d.pf];
+      return '<tr><td><div class="name">' + esc(d.n) + '</div><div class="small">' + esc(d.ind) + ' · sized as ' + esc(f[0]) + '</div><div class="small">' + esc(d.loc) + '</div>' + (d.note ? '<div class="small">' + esc(d.note) + '</div>' : '') + '</td>' +
+        '<td>' + esc(d.sdr) + '<div class="small">' + esc(d.ws) + (d.date ? ' · target ' + esc(d.date) : '') + '</div></td>' +
+        '<td><span class="pill ' + pPrioClass(d.p) + '">' + esc(d.p) + '</span><div class="small">' + esc(d.st) + (d.pr ? ' · sheet ' + esc(d.pr) : '') + '</div></td>' +
+        '<td><span class="pill ' + pHrsClass(f) + '">' + f[1] + '–' + f[2] + ' hrs</span> <span class="pill ' + pShiftClass(f) + '">' + esc(f[3] === "Single shift" ? "1 shift" : f[3] + " multi-shift") + '</span><div class="small">' + esc(f[4]) + '</div></td>' +
+        '<td><input class="recin pendin' + (USER_REC[d.k] === undefined ? '' : ' edited') + '" type="number" min="0" max="9999" step="1" inputmode="numeric" data-key="' + esc(d.k) + '" id="in-' + esc(d.k) + '" value="' + pRec(d) + '" aria-label="Recorders for ' + esc(d.n) + '"><div class="small">sheet: ' + (d.tg === null ? 'blank' : d.tg) + '</div></td>' +
+        '<td class="devc">' + pDevCell(d) + '</td>' +
+        '<td class="num2">' + (d.gr === null ? '<span class="small">blank</span>' : d.gr) + '</td>' +
+        '<td class="small">' + esc([d.rm, d.sr].filter(Boolean).join(" · ")) + '</td></tr>'; }).join("");
+  });
+  document.getElementById("pendRows").innerHTML = html;
+  document.getElementById("pendEmpty").hidden = list.length > 0;
+  pendStats();
+}
+function pendStats(){
+  const list = pendList(), t = pendTotals(list), c = p => list.filter(d => d.p === p).length;
+  $("stats").innerHTML = [[t.n, "businesses"], [c("P0"), "P0, open and wanted"], [c("P1"), "P1, pacing well"], [c("P2"), "P2, closing soon"], [c("Not listed"), "not on status page"], [t.rc, "total recorders"], [t.dv, "total devices to allocate"], [t.gr, "device to grant in sheet"]]
+    .map(x => '<div class="stat"><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>').join("");
+  document.querySelectorAll("#pendRows tr.grp td").forEach(td => { const w = td.dataset.week; td.textContent = ""; td.innerHTML = pGroupText(w, pendTotals(list.filter(d => d.w === w))); });
+}
+function refreshPend(){
+  const by = {}; PEND.forEach(d => by[d.k] = d);
+  document.querySelectorAll("#pendRows .pendin").forEach(el => {
+    const d = by[el.dataset.key]; if (!d) return;
+    if (el !== document.activeElement) el.value = pRec(d);
+    el.classList.toggle("edited", USER_REC[d.k] !== undefined);
+    const cell = el.closest("tr").querySelector(".devc");
+    if (cell) cell.innerHTML = pDevCell(d);
+  });
+  pendStats();
+}
+function renderPend(){
+  if (!document.getElementById("pendRows")) {
+    const uniqP = k => [...new Set(PEND.map(d => d[k]))];
+    const opts = (label, vals) => '<option value="">All ' + label + '</option>' + vals.map(v => '<option>' + esc(v) + '</option>').join("");
+    $("pendView").innerHTML =
+      '<div class="bar">' +
+      '<div class="field grow"><label for="pq">Search business, industry, location or SDR</label><input id="pq" type="search" placeholder="e.g. Marikina, construction"></div>' +
+      '<div class="field"><label for="pPrio">Prio</label><select id="pPrio">' + opts("prio ratings", ["P0","P1","P2","Not listed"].filter(p => PEND.some(d => d.p === p))) + '</select></div>' +
+      '<div class="field"><label for="pSdr">SDR</label><select id="pSdr">' + opts("SDRs", uniqP("sdr").sort((a, b) => a.localeCompare(b))) + '</select></div>' +
+      '<div class="field"><label for="pStat">WebApp status</label><select id="pStat">' + opts("statuses", uniqP("ws")) + '</select></div>' +
+      '<button id="pendReset" type="button">Reset recorders to sheet</button></div>' +
+      '<div class="tablebox"><table class="fit"><colgroup><col style="width:26%"><col style="width:11%"><col style="width:10%"><col style="width:16%"><col style="width:10%"><col style="width:10%"><col style="width:7%"><col style="width:10%"></colgroup><thead><tr><th>Business, Industry, Location</th><th>SDR / Status</th><th>Prio</th><th>Est. Hrs and Shifts</th><th>Recorders</th><th>Devices to Allocate</th><th>To Grant (sheet)</th><th>Remarks</th></tr></thead><tbody id="pendRows"></tbody></table><div class="empty" id="pendEmpty" hidden>No businesses match these filters.</div></div>';
+  }
+  renderPendBody();
+  $("notes").innerHTML = [
+    "Source: the Pending for Onboarding sheet, all four weekly tabs, read on 2 Dec 2026. Edits here do not change the sheet.",
+    "Prio follows the sheet's Sign-up Status (26 Nov) column: Open and wanted or Open - most wanted = P0, Pacing well = P1, Closing soon = P2, Not on status page = Not listed.",
+    "Recorders starts at the sheet's Target # of Device, because the sheet has no recorders column. Type over it and Devices to Allocate recalculates.",
+    "Devices to Allocate uses the Summary tab's rule: recorders × the low end of the hours estimate ÷ 8 hours per device, rounded up, 0 if the total is under 4 hours, and cut in half for industries rated Likely to run multiple shifts.",
+    "Hours and shift ratings are my estimates by industry, matched from the sheet's Industry text (shown as \"sized as\"). They are not measured.",
+    "Device To Grant is the sheet's own figure, shown for comparison."
+  ].map(n => '<li>' + esc(n) + '</li>').join("");
+}
+let pendArmed = null;
+$("pendView").addEventListener("input", e => {
+  const el = e.target;
+  if (el && el.dataset && el.dataset.key) {
+    const v = el.value === "" ? NaN : Math.floor(Number(el.value));
+    if (isNaN(v) || v < 0) delete USER_REC[el.dataset.key]; else USER_REC[el.dataset.key] = Math.min(v, 9999);
+    if (db) queueWrite(el.dataset.key); else saveRec();
+    return refreshPend();
+  }
+  if (el && (el.id === "pq" || el.id === "pPrio" || el.id === "pStat" || el.id === "pSdr")) renderPendBody();
+});
+$("pendView").addEventListener("click", e => {
+  const btn = e.target;
+  if (!btn || btn.id !== "pendReset") return;
+  if (!pendArmed) { btn.textContent = db ? "Click again: resets for everyone" : "Click again to reset"; pendArmed = setTimeout(() => { pendArmed = null; btn.textContent = "Reset recorders to sheet"; }, 4000); return; }
+  clearTimeout(pendArmed); pendArmed = null; btn.textContent = "Reset recorders to sheet";
+  PEND.forEach(d => { if (USER_REC[d.k] !== undefined) { delete USER_REC[d.k]; if (db) queueWrite(d.k); } });
+  saveRec(); renderPendBody();
+});
+$("tab-pend").addEventListener("click", () => show("pend"));
+// ---- Business Type Status: the 26 Nov 2026 status page, as the source of the prio ratings ----
+const STATUS = __D.status;
+const stClass = k => k === "P0" ? "prio" : k === "P1" ? "prio p1" : k === "P2" ? "warn" : "zero";
+function leadCounts(){ // how many leads on this page sit under each business type name
+  const c = {};
+  LOCS.forEach(([k]) => TABS[k].data.forEach(d => { const t = sumType(d); c[t] = (c[t] || 0) + 1; }));
+  return c;
+}
+function renderStatusBody(){
+  const q = ((document.getElementById("sq") || {}).value || "").trim().toLowerCase(), pk = (document.getElementById("sPrio") || {}).value || "";
+  const lc = leadCounts(), strip = t => t.replace(/ \(NAICS.*\)$/, "");
+  let html = "", shown = 0;
+  STATUS.forEach(s => {
+    if (pk && s.k !== pk) return;
+    const groups = s.g.map(([ind, types]) => [ind, types.filter(t => !q || (t + " " + ind).toLowerCase().includes(q))]).filter(g => g[1].length);
+    if (!groups.length) return;
+    const n = groups.reduce((a, g) => a + g[1].length, 0); shown += n;
+    html += '<section><h2><span class="pill ' + stClass(s.k) + '">' + esc(s.k) + '</span> ' + esc(s.name) + (s.sub ? ': ' + esc(s.sub) : '') + ' · ' + n + ' types</h2><p class="sub" style="margin:0 0 10px">' + esc(s.desc) + '</p>' +
+      '<div class="tablebox"><table class="fit"><colgroup><col style="width:26%"><col style="width:74%"></colgroup><thead><tr><th>Industry (L1)</th><th>Business types (L2)</th></tr></thead><tbody>' +
+      groups.map(([ind, types]) => '<tr><td class="name">' + esc(ind) + '</td><td><div class="chips">' + types.map(t => '<span class="chip">' + esc(t) + (lc[strip(t)] ? ' <b title="Leads on this page">' + lc[strip(t)] + '</b>' : '') + '</span>').join("") + '</div></td></tr>').join("") +
+      '</tbody></table></div></section>';
+  });
+  document.getElementById("statusBody").innerHTML = html || '<div class="empty">No business types match.</div>';
+  const tot = k => STATUS.filter(s => s.k === k).reduce((a, s) => a + s.g.reduce((b, g) => b + g[1].length, 0), 0);
+  $("stats").innerHTML = [[tot("P0"), "P0, open and wanted"], [tot("P1"), "P1, pacing well"], [tot("P2"), "P2, closing soon"], [tot("Ask first"), "ask before signing up"]]
+    .map(x => '<div class="stat"><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>').join("");
+}
+function renderStatus(){
+  if (!document.getElementById("statusBody")) {
+    $("statusView").innerHTML =
+      '<div class="bar"><div class="field grow"><label for="sq">Search business type or industry</label><input id="sq" type="search" placeholder="e.g. repair, factory, store"></div>' +
+      '<div class="field"><label for="sPrio">Prio</label><select id="sPrio"><option value="">All ratings</option><option>P0</option><option>P1</option><option>P2</option><option>Ask first</option></select></div></div>' +
+      '<div id="statusBody" class="sum"></div>';
+  }
+  renderStatusBody();
+  $("notes").innerHTML = [
+    "Source: Business type status for new sign-ups: rest of world (businesses outside China). Status as of 26 Nov 2026; it replaces the 13 Nov page.",
+    "Prio labels are yours: Open and wanted = P0, Pacing well = P1, Closing soon = P2. The page itself does not use P0, P1 or P2.",
+    "A number beside a business type is how many leads on this page's location tabs fall under that type.",
+    "Under review: Cleaning Service and Pool and Spa Service stay as they are for now. Atlas will confirm and update the page.",
+    "How it was decided: types on the 13 Nov page keep the status they had. New types are placed by footage held, recorded 28 Sep to 22 Nov 2026: 10,000 hours or more is closing, 1,500 to 10,000 is pacing well, less is open and wanted.",
+    "Not listed: Food and Beverage types are not on the status page. Home recording is not a business type and is not on it either.",
+    "Recording hours already approved for existing businesses are not affected.",
+    "Spellings of business types are kept as they appear on the status page."
+  ].map(n => '<li>' + esc(n) + '</li>').join("");
+}
+$("statusView").addEventListener("input", e => { if (e.target && (e.target.id === "sq" || e.target.id === "sPrio")) renderStatusBody(); });
+$("tab-status").addEventListener("click", () => show("status"));
+
+
+Object.keys(TABS).forEach(k => {
+  const b = $("tab-" + k);
+  b.innerHTML = esc(TABS[k].label) + '<small>' + esc(TABS[k].sub) + ' · ' + TABS[k].data.length + '</small>';
+  b.addEventListener("click", () => show(k));
+});
+["q","fGroup","fCity","fInd","fSize"].forEach(id => $(id).addEventListener("input", render));
+$("reset").addEventListener("click", () => show(tab));
+$("rows").addEventListener("input", onRecInput);
+let resetArmed = null;
+$("resetRec").addEventListener("click", () => {
+  const btn = $("resetRec");
+  if (!resetArmed) { // first click asks, second click does it
+    btn.textContent = db ? "Click again: resets this tab for everyone" : "Click again to reset this tab";
+    resetArmed = setTimeout(() => { resetArmed = null; btn.textContent = "Reset recorders"; }, 4000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null; btn.textContent = "Reset recorders";
+  T().data.forEach(d => { const id = idOf(d); if (USER_REC[id] !== undefined) { delete USER_REC[id]; if (db) queueWrite(id); } });
+  saveRec(); render(); drawStats();
+});
+document.querySelectorAll("thead button").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.k; sortDir = (sortKey === k) ? -sortDir : 1; sortKey = k; render();
+}));
+$("copy").addEventListener("click", () => {
+  const cell = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const reg = tab !== "mm";
+  const head = (reg ? ["Area"] : []).concat(["Business Name","Address","City","Industry","Business Type","Prio Rating","Size","Size Basis","Tasks to Capture","Est. Hrs per Person per Day","Multiple Shifts","Shift Remarks","Recorders","Devices to Allocate","Est. Hrs per Device per Day","Google Maps"]);
+  const lines = [head.map(cell).join(",")].concat(current().map(d => (reg ? [d.r] : []).concat([d.n,d.a,d.c,d.i,d.t,d.p,d.s,d.b,tasks(d),hrsText(d).replace("–","-"),shift(d)[0],shift(d)[1],rec(d),dev(d),Math.round(devHrs(d) * 10) / 10,d.u]).map(cell).join(",")));
+  const btn = $("copy");
+  navigator.clipboard.writeText(lines.join("\n")).then(
+    () => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy as CSV", 1500); },
+    () => { btn.textContent = "Copy not allowed here"; setTimeout(() => btn.textContent = "Copy as CSV", 2000); }
+  );
+});
+show("mm");
+startShared();
+    document.dispatchEvent(new Event("leads:ready"));
+  };
+  boot();
+})();
+</script>
