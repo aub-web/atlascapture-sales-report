@@ -56,7 +56,65 @@ model Lead {
   @@index([city])
 }
 
+/// Per business type: what to record, how long it takes, and whether the type
+/// commonly runs more than one shift. Drives the estimated recorder count and
+/// the device allocation, so both are data rather than code.
+model BusinessTypeProfile {
+  /// The business type as written on a lead, with any "(…)" suffix stripped.
+  type        String  @id
+  /// Suggested hands-on tasks to record.
+  tasks       String?
+  /// Estimated hands-on hours for one worker in a normal shift, low and high.
+  hoursLow    Int?
+  hoursHigh   Int?
+  /// Likely, Possible or Single shift.
+  shiftRating String  @default("Single shift")
+  shiftNote   String  @default("Normally one daytime shift")
+  /// HEAVY doubles the size-based recorder estimate, LIGHT halves it.
+  weight      Weight  @default(NORMAL)
+}
+
+enum Weight {
+  LIGHT
+  NORMAL
+  HEAVY
+}
+
+/// The Summary tab is a calculator by business type. A number typed there is
+/// kept apart from the per-business counts and never changes them.
+model TypeRecorderOverride {
+  /// "<prio>.<business type>", e.g. "P0.Nail Salon".
+  key       String   @id
+  prio      Prio
+  type      String
+  recorders Int
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+/// The "Before working these" list under each tab.
+model ReportNote {
+  id    String @id @default(cuid())
+  /// common, mm, cdo, isa, cebu, sum, pend, status
+  scope String
+  rank  Int
+  text  String
+
+  @@unique([scope, rank])
+  @@index([scope])
+}
+
 // ------------------------------------------------- pending for onboarding
+
+/// Hours and shift rating by the sheet's own "profile" column, which names a
+/// business type rather than matching the lead business types exactly.
+model PendingProfile {
+  profile      String @id
+  businessType String
+  hoursLow     Int
+  hoursHigh    Int
+  shiftRating  String
+  shiftNote    String
+}
 
 model PendingOnboarding {
   /// Stable key carried over from the sheet, e.g. "pend.Nov-2-8-PICKLEBALL".

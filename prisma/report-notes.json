@@ -1,0 +1,255 @@
+{
+  "common": [
+    "Size is an estimate from public footprint (branches, facility type, how busy the listing is), not verified headcount or revenue.",
+    "Not checked against the CRM, so some may already be leads.",
+    "Types marked \"confirm\" were matched on listing names. Check the product line or fit on the first call.",
+    "Chains, franchises and government-run sites are left out, following the CRM lead rules.",
+    "Multiple Shifts? is a general remark by business type, not confirmed for each business: Likely = commonly runs 2 or more shifts, Possible = extended hours, staggered staff or seasonal second shift, Single shift = normally daytime only.",
+    "Recorders is an open field. It starts at my estimate (shown under the box) of people doing hands-on tasks who could wear a device. Type the real number and Devices to Allocate recalculates. A highlighted box is one you changed. Changes are saved on the page and show up for everyone who can open it. Saving needs Contributor access or higher. With view-only access the box still recalculates, but the change is not kept for others.",
+    "Devices to Allocate is strict and is not one device per recorder. Total recordable hours = recorders × the low end of the hours estimate. A business with under 4 total hours gets 0 devices. Otherwise it gets the fewest devices that can carry those hours at up to 8 hours per device in a shift, so recorders pass devices between them and every device records at least 4 hours a day.",
+    "For business types rated Likely to run multiple shifts, the device count is cut in half (rounded up), because the same device is handed to the next shift. Possible and Single shift types are not cut.",
+    "Tasks to Capture are suggestions by business type, not confirmed with each business. Check what they actually do on site.",
+    "Est. Hrs / Person / Day is my estimate of hands-on task time for one worker in a normal shift, by business type. It is not measured. Customer-driven shops depend on foot traffic, and event venues only on event days. Green is 6 hours or more, in line with the 6-hour Multicam daily target."
+  ],
+  "perTab": {
+    "mm": [
+      "The water refilling stations are my nearest match for Water Production.",
+      "P1 types are pacing well, so keep sign-ups at today's pace instead of pushing for more.",
+      "Construction company addresses are offices. Recording would happen at their project sites.",
+      "Bulacan covers Malolos, Meycauayan, Marilao, Bocaue, Santa Maria, San Jose del Monte, Baliwag, Plaridel, Bustos and Norzagaray. Laguna covers San Pedro, Biñan, Santa Rosa, Cabuyao and Calamba. Use the City filter, or search Bulacan or Laguna, to see one area.",
+      "The Meycauayan leather companies make and supply leather. Confirm whether they also make finished goods on site."
+    ],
+    "cdo": [
+      "Covers Cagayan de Oro City, Tagoloan and Villanueva. Use the City filter to see one at a time.",
+      "Tagoloan and Villanueva are small towns, so most shops there are single-site and small. No private funeral home or memorial park turned up in Villanueva."
+    ],
+    "isa": [
+      "Isabela is read as Isabela province (Cauayan, Santiago, Ilagan and nearby towns), not Isabela City in Basilan.",
+      "Listings here are thinner on Google Maps, so these sizes are the least certain."
+    ],
+    "cebu": [
+      "Covers Cebu City, Mandaue and Danao."
+    ],
+    "sum": [
+      "This tab is a calculator by business type. Recorders starts at the total from that type's leads. Until you type over it, devices are the sum of the per-business allocations on the location tabs.",
+      "Once you type a number, devices are worked out on that number directly: recorders × the low end of the hours estimate ÷ 8 hours per device, rounded up, 0 if the total is under 4 hours, and cut in half for types rated Likely to run multiple shifts. A typed number here does not change the location tabs or the By location table.",
+      "Rows are sorted from the most to the fewest estimated hours."
+    ]
+  },
+  "locations": [
+    [
+      "mm",
+      "Metro Manila, Bulacan, Laguna"
+    ],
+    [
+      "cdo",
+      "CDO"
+    ],
+    [
+      "isa",
+      "Isabela"
+    ],
+    [
+      "cebu",
+      "Cebu"
+    ]
+  ],
+  "pendingProfiles": {
+    "Construction": [
+      "Construction Company",
+      6,
+      8,
+      "Possible",
+      "Mostly day shift. Night work for concrete pours or rushed projects"
+    ],
+    "Renovation": [
+      "Renovation Company",
+      6,
+      8,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "MetalFab": [
+      "Metal Fabrication Workshop",
+      6,
+      7,
+      "Possible",
+      "Mostly day shift. Overtime on rush orders"
+    ],
+    "Packaging": [
+      "Packaging Factory",
+      7,
+      8,
+      "Likely",
+      "Production lines commonly run 2–3 shifts"
+    ],
+    "Plastic": [
+      "Plastic Factory",
+      7,
+      8,
+      "Likely",
+      "Moulding and extrusion lines often run 2–3 shifts"
+    ],
+    "Leather": [
+      "Leather Goods",
+      6,
+      7,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "Sewing": [
+      "Sewing / Garments",
+      7,
+      8,
+      "Possible",
+      "Usually one shift with overtime. Larger factories add a second shift on rush orders"
+    ],
+    "Print": [
+      "Print Shop",
+      5,
+      7,
+      "Possible",
+      "Mostly day shift. Overtime or a night run in peak seasons"
+    ],
+    "Repair": [
+      "Repair Services",
+      5,
+      7,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "Appliance": [
+      "Appliance Repair",
+      4,
+      6,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "CarDetail": [
+      "Car Detailing",
+      5,
+      7,
+      "Possible",
+      "Some shops open 24 hours or late and run 2 shifts"
+    ],
+    "AutoRepair": [
+      "Auto Repair",
+      5,
+      7,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "MotoRepair": [
+      "Motorcycle Repair",
+      5,
+      7,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "MotoDetail": [
+      "Motorcycle Detailing",
+      4,
+      6,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "Wood": [
+      "Woodworking Shop",
+      6,
+      7,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "Food": [
+      "Food and Beverage",
+      5,
+      7,
+      "Possible",
+      "Prep often starts early. Busy shops run 2 staggered shifts"
+    ],
+    "Packhouse": [
+      "Produce Packhouse",
+      6,
+      7,
+      "Possible",
+      "Often an early-morning shift, with a second one in peak supply"
+    ],
+    "Electric": [
+      "Electrician",
+      5,
+      7,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "Water": [
+      "Water Production",
+      5,
+      7,
+      "Possible",
+      "Mostly day shift. Larger plants run a second filling shift"
+    ],
+    "Computer": [
+      "Computer Repair",
+      4,
+      6,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "Hotel": [
+      "Hotel",
+      5,
+      7,
+      "Likely",
+      "Open 24 hours. Front desk runs 3 shifts, housekeeping is mostly day with a smaller evening crew"
+    ],
+    "Recycling": [
+      "Recycling Center",
+      6,
+      7,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "Logistics": [
+      "Logistics Center",
+      6,
+      8,
+      "Likely",
+      "Day and night shifts are common"
+    ],
+    "Shoe": [
+      "Shoe Repair / Footwear",
+      6,
+      7,
+      "Possible",
+      "Usually one shift with overtime in peak season"
+    ],
+    "Paint": [
+      "Paint Shop",
+      3,
+      5,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "Handcraft": [
+      "Handcraft Workshop",
+      6,
+      7,
+      "Single shift",
+      "Normally one daytime shift"
+    ],
+    "Grocery": [
+      "Grocery Store",
+      3,
+      5,
+      "Possible",
+      "Long opening hours, with staff staggered across them"
+    ],
+    "Airport": [
+      "Airport",
+      5,
+      7,
+      "Possible",
+      "Operations follow flight hours, sometimes 2 shifts"
+    ]
+  }
+}

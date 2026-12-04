@@ -1,0 +1,452 @@
+{
+  "sizeBase": {
+    "Small": 2,
+    "Small–Medium": 4,
+    "Medium": 6,
+    "Medium–Large": 10,
+    "Large": 15
+  },
+  "profiles": [
+    {
+      "type": "Badminton Store",
+      "tasks": "Racket stringing, grip replacement, shelf restocking",
+      "hoursLow": 2,
+      "hoursHigh": 4,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "LIGHT"
+    },
+    {
+      "type": "Barber Shop",
+      "tasks": "Haircuts with clippers and scissors, shaving, station cleaning and tool sanitising",
+      "hoursLow": 4,
+      "hoursHigh": 6,
+      "shiftRating": "Possible",
+      "shiftNote": "Mall or late-closing shops stagger barbers across 2 shifts",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Billiard Hall",
+      "tasks": "Racking balls, table brushing and cloth care, cue tip repair",
+      "hoursLow": 2,
+      "hoursHigh": 3,
+      "shiftRating": "Possible",
+      "shiftNote": "Opens afternoon to late night, sometimes 2 shifts",
+      "weight": "LIGHT"
+    },
+    {
+      "type": "Boat Repair",
+      "tasks": "Hull scraping and sanding, welding, repainting, engine servicing",
+      "hoursLow": 6,
+      "hoursHigh": 7,
+      "shiftRating": "Possible",
+      "shiftNote": "Mostly day shift. Overtime or a night crew on rush dry-dock jobs",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Book Store",
+      "tasks": "Shelving and restocking, price tagging, gift wrapping, cashier work",
+      "hoursLow": 3,
+      "hoursHigh": 5,
+      "shiftRating": "Possible",
+      "shiftNote": "Mall branches stagger staff across opening hours",
+      "weight": "LIGHT"
+    },
+    {
+      "type": "Boxing Gym",
+      "tasks": "Hand wrapping, mitt and bag drills with a coach, equipment setup and cleaning",
+      "hoursLow": 3,
+      "hoursHigh": 5,
+      "shiftRating": "Possible",
+      "shiftNote": "Morning and evening sessions, with coaches on split shifts",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Car Detailing",
+      "tasks": "Washing, interior vacuuming, polishing and buffing, coating application",
+      "hoursLow": 5,
+      "hoursHigh": 7,
+      "shiftRating": "Possible",
+      "shiftNote": "Some shops open 24 hours or late and run 2 shifts",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Cemetery",
+      "tasks": "Lawn mowing and trimming, lot and tomb cleaning, lapida installation",
+      "hoursLow": 5,
+      "hoursHigh": 6,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Cemetery / Crematorium",
+      "tasks": "Lawn mowing and trimming, lot and tomb cleaning, lapida installation",
+      "hoursLow": 5,
+      "hoursHigh": 6,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Computer Repair",
+      "tasks": "Unit teardown, part replacement, soldering, cleaning and reassembly",
+      "hoursLow": 4,
+      "hoursHigh": 6,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Construction Company",
+      "tasks": "Rebar tying, formwork, concrete mixing and pouring, block laying (at project sites)",
+      "hoursLow": 6,
+      "hoursHigh": 8,
+      "shiftRating": "Possible",
+      "shiftNote": "Mostly day shift. Night work for concrete pours or rushed projects",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Electronics Factory",
+      "tasks": "Component assembly, soldering, testing, packing",
+      "hoursLow": 7,
+      "hoursHigh": 8,
+      "shiftRating": "Likely",
+      "shiftNote": "Assembly lines commonly run 2–3 shifts",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Event Venue",
+      "tasks": "Table and chair setup, linen and centerpiece styling, stage and backdrop assembly, teardown",
+      "hoursLow": 3,
+      "hoursHigh": 5,
+      "shiftRating": "Possible",
+      "shiftNote": "Event-driven. Day and evening events on the same day mean 2 crews",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Football Field",
+      "tasks": "Turf brushing and upkeep, line marking, goal and cone setup",
+      "hoursLow": 2,
+      "hoursHigh": 3,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "LIGHT"
+    },
+    {
+      "type": "Funeral Home",
+      "tasks": "Chapel setup, flower arranging, casket polishing, hearse cleaning (not embalming)",
+      "hoursLow": 2,
+      "hoursHigh": 4,
+      "shiftRating": "Likely",
+      "shiftNote": "Open 24 hours for wakes, with staff on rotating shifts",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Funeral Home / Crematorium",
+      "tasks": "Chapel setup, flower arranging, casket polishing, hearse cleaning (not embalming)",
+      "hoursLow": 2,
+      "hoursHigh": 4,
+      "shiftRating": "Likely",
+      "shiftNote": "Open 24 hours for wakes, with staff on rotating shifts",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Furniture Reupholstery",
+      "tasks": "Fabric stripping, foam cutting, fabric cutting and sewing, stapling and fitting",
+      "hoursLow": 6,
+      "hoursHigh": 7,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Gym",
+      "tasks": "Equipment wipe-down and re-racking, machine maintenance, front-desk check-in",
+      "hoursLow": 2,
+      "hoursHigh": 4,
+      "shiftRating": "Possible",
+      "shiftNote": "Opens early to late, so staff split into morning and evening shifts",
+      "weight": "LIGHT"
+    },
+    {
+      "type": "Hardware Store",
+      "tasks": "Cutting steel bars and lumber to size, paint mixing, loading materials for delivery, shelf restocking",
+      "hoursLow": 4,
+      "hoursHigh": 6,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Hotel",
+      "tasks": "Bed making, room and bathroom cleaning, linen folding, restocking amenities",
+      "hoursLow": 5,
+      "hoursHigh": 7,
+      "shiftRating": "Likely",
+      "shiftNote": "Open 24 hours. Front desk runs 3 shifts, housekeeping is mostly day with a smaller evening crew",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Laundry Shop",
+      "tasks": "Sorting, machine loading, folding, ironing, packing",
+      "hoursLow": 5,
+      "hoursHigh": 7,
+      "shiftRating": "Possible",
+      "shiftNote": "Long opening hours. Busy or 24-hour shops run 2 staggered shifts",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Leather Goods",
+      "tasks": "Pattern cutting, edge skiving, stitching, edge finishing",
+      "hoursLow": 6,
+      "hoursHigh": 7,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Leather Workshop",
+      "tasks": "Pattern cutting, hand stitching, edge finishing, hardware setting",
+      "hoursLow": 5,
+      "hoursHigh": 7,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Logistics Fulfillment Center",
+      "tasks": "Picking, packing and sealing, labelling, pallet stacking",
+      "hoursLow": 6,
+      "hoursHigh": 8,
+      "shiftRating": "Likely",
+      "shiftNote": "Day and night shifts are common, more in peak sale periods",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Machine Shop",
+      "tasks": "Lathe turning, milling, drilling, part measuring and deburring",
+      "hoursLow": 6,
+      "hoursHigh": 7,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Metal Fabrication Workshop",
+      "tasks": "Cutting, welding, grinding, bending and assembly",
+      "hoursLow": 6,
+      "hoursHigh": 7,
+      "shiftRating": "Possible",
+      "shiftNote": "Mostly day shift. Overtime on rush orders",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Motorcycle Repair",
+      "tasks": "Oil change, tire and brake service, chain adjustment, engine tune-up",
+      "hoursLow": 5,
+      "hoursHigh": 7,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Nail Salon",
+      "tasks": "Manicure and pedicure, gel application, nail art, tool sanitising",
+      "hoursLow": 4,
+      "hoursHigh": 6,
+      "shiftRating": "Possible",
+      "shiftNote": "Mall or late-closing salons stagger staff across 2 shifts",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Packaging Factory",
+      "tasks": "Machine feeding, cutting and folding, bundling, packing and stacking",
+      "hoursLow": 7,
+      "hoursHigh": 8,
+      "shiftRating": "Likely",
+      "shiftNote": "Production lines commonly run 2–3 shifts",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Perfume Store",
+      "tasks": "Decanting and bottle filling, labelling, boxing, shelf arranging",
+      "hoursLow": 3,
+      "hoursHigh": 5,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "LIGHT"
+    },
+    {
+      "type": "Pet Store",
+      "tasks": "Pet grooming and bathing, cage and tank cleaning, feeding, shelf restocking",
+      "hoursLow": 4,
+      "hoursHigh": 6,
+      "shiftRating": "Possible",
+      "shiftNote": "Mall branches stagger staff across opening hours",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Phone Accessories Store",
+      "tasks": "Screen protector and case fitting, shelf restocking, cashier work",
+      "hoursLow": 3,
+      "hoursHigh": 5,
+      "shiftRating": "Possible",
+      "shiftNote": "Mall stalls stagger staff across opening hours",
+      "weight": "LIGHT"
+    },
+    {
+      "type": "Pillow Factory",
+      "tasks": "Fabric cutting, sewing, stuffing, sealing and packing",
+      "hoursLow": 7,
+      "hoursHigh": 8,
+      "shiftRating": "Possible",
+      "shiftNote": "Usually one shift with overtime on large orders",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Plastic Bag Factory",
+      "tasks": "Film extrusion monitoring, cutting and sealing, counting, bundling and packing",
+      "hoursLow": 7,
+      "hoursHigh": 8,
+      "shiftRating": "Likely",
+      "shiftNote": "Extrusion lines often run 24 hours in 2–3 shifts",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Pottery Studio",
+      "tasks": "Wedging clay, wheel throwing, trimming, glazing, kiln loading",
+      "hoursLow": 4,
+      "hoursHigh": 6,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Print Shop",
+      "tasks": "Printer loading, paper cutting, laminating, binding, packing orders",
+      "hoursLow": 5,
+      "hoursHigh": 7,
+      "shiftRating": "Possible",
+      "shiftNote": "Mostly day shift. Overtime or a night run in election, graduation and holiday peaks",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Renovation Company",
+      "tasks": "Tiling, painting, carpentry, plumbing and electrical fit-out (at client sites)",
+      "hoursLow": 6,
+      "hoursHigh": 8,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Rice Mill Factory",
+      "tasks": "Drying and raking palay, mill feeding, sacking and weighing, sack stacking",
+      "hoursLow": 6,
+      "hoursHigh": 8,
+      "shiftRating": "Likely",
+      "shiftNote": "Often adds a second shift in harvest and milling season",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Rug Store",
+      "tasks": "Rug unrolling and display, measuring and cutting, edge binding, rolling and wrapping",
+      "hoursLow": 2,
+      "hoursHigh": 4,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "LIGHT"
+    },
+    {
+      "type": "Sewing Factory",
+      "tasks": "Fabric cutting, machine sewing, pressing, trimming, folding and packing",
+      "hoursLow": 7,
+      "hoursHigh": 8,
+      "shiftRating": "Possible",
+      "shiftNote": "Usually one shift with overtime. Larger factories add a second shift on rush orders",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Shoe Manufacturing",
+      "tasks": "Upper cutting and stitching, lasting, sole attaching, finishing and boxing",
+      "hoursLow": 7,
+      "hoursHigh": 8,
+      "shiftRating": "Possible",
+      "shiftNote": "Usually one shift with overtime in peak season",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Sign Shop",
+      "tasks": "Vinyl cutting and weeding, sticker application, acrylic cutting, frame assembly",
+      "hoursLow": 5,
+      "hoursHigh": 7,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Sports Store",
+      "tasks": "Racket stringing, ball inflating, shelf restocking, cashier work",
+      "hoursLow": 3,
+      "hoursHigh": 5,
+      "shiftRating": "Possible",
+      "shiftNote": "Mall branches stagger staff across opening hours",
+      "weight": "LIGHT"
+    },
+    {
+      "type": "Stationery Store",
+      "tasks": "Shelf restocking, order bundling and packing, price tagging, cashier work",
+      "hoursLow": 3,
+      "hoursHigh": 5,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "LIGHT"
+    },
+    {
+      "type": "Textile Soft Goods Manufacturing",
+      "tasks": "Loom or knitting machine tending, fabric inspection, cutting, rolling and packing",
+      "hoursLow": 7,
+      "hoursHigh": 8,
+      "shiftRating": "Likely",
+      "shiftNote": "Looms and knitting machines commonly run 2–3 shifts",
+      "weight": "HEAVY"
+    },
+    {
+      "type": "Toy Store",
+      "tasks": "Unboxing and shelving, price tagging, gift wrapping, cashier work",
+      "hoursLow": 3,
+      "hoursHigh": 5,
+      "shiftRating": "Possible",
+      "shiftNote": "Mall branches stagger staff across opening hours",
+      "weight": "LIGHT"
+    },
+    {
+      "type": "Water Production",
+      "tasks": "Container washing, filling and capping, sealing, loading for delivery",
+      "hoursLow": 5,
+      "hoursHigh": 7,
+      "shiftRating": "Possible",
+      "shiftNote": "Mostly day shift. Larger plants run a second filling shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Woodworking Shop",
+      "tasks": "Measuring and cutting, planing and sanding, joinery and assembly, varnishing",
+      "hoursLow": 6,
+      "hoursHigh": 7,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    },
+    {
+      "type": "Wrap Shop",
+      "tasks": "Surface prep and cleaning, vinyl cutting, wrap application with heat gun and squeegee, trimming",
+      "hoursLow": 5,
+      "hoursHigh": 7,
+      "shiftRating": "Single shift",
+      "shiftNote": "Normally one daytime shift",
+      "weight": "NORMAL"
+    }
+  ]
+}

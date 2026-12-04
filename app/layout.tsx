@@ -50,6 +50,7 @@ async function Nav() {
         })),
         { href: "/leads/pending", label: "Pending for Onboarding", meta: "from the sheet" },
         { href: "/leads/status", label: "Business Type Status", meta: "26 Nov 2026 status page" },
+        { href: "/leads/summary", label: "Summary", meta: "calculator by business type" },
       ],
     },
   ];

@@ -66,3 +66,20 @@ export function Note({ children }: { children: ReactNode }) {
     <p className="m-0 max-w-[86ch] text-[12.5px] text-[var(--muted)]">{children}</p>
   );
 }
+
+/** Banded pill used for size, hours and shift rating: three steps from neutral
+ *  to green, so a scannable column reads at a glance. */
+export function Tone({ tone, children }: { tone: "sz1" | "sz2" | "sz3"; children: ReactNode }) {
+  const tones = {
+    sz1: "bg-[var(--sz1)]",
+    sz2: "bg-[var(--sz2)]",
+    sz3: "bg-[var(--sz3)]",
+  } as const;
+  return (
+    <span
+      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold text-[var(--ink)] ${tones[tone]}`}
+    >
+      {children}
+    </span>
+  );
+}

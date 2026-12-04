@@ -1,12 +1,18 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Note, PageHead, Pill, Stat, Stats, TableBox, Wrap } from "@/components/ui";
+import LeadsTable from "@/components/LeadsTable";
+import PendingTable from "@/components/PendingTable";
+import SummaryTable from "@/components/SummaryTable";
+import { Note, PageHead, Pill, Wrap } from "@/components/ui";
 import {
   LEAD_LIST_META,
   LIST_BY_SLUG,
-  getLeads,
-  getPending,
+  getAllLeadRows,
+  getLeadRows,
+  getNotes,
+  getPendingRows,
   getStatusTiers,
+  getTypeOverrides,
 } from "@/lib/data";
 
 export function generateStaticParams() {
@@ -14,131 +20,18 @@ export function generateStaticParams() {
     ...Object.values(LEAD_LIST_META).map((m) => ({ list: m.slug })),
     { list: "pending" },
     { list: "status" },
+    { list: "summary" },
   ];
 }
 
-const TH =
-  "border-b border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-left font-[family-name:var(--font-display)] text-[11px] font-semibold tracking-wide whitespace-nowrap text-[var(--muted)] uppercase";
-const TD = "border-b border-[var(--line)] px-3 py-2.5 align-top";
-
-async function LeadTable({ slug }: { slug: string }) {
-  const list = LIST_BY_SLUG[slug];
-  const rows = await getLeads(list);
-  const cities = new Set(rows.map((r) => r.city));
-  const types = new Set(rows.map((r) => r.businessType));
-
-  return (
-    <>
-      <Stats>
-        <Stat value={String(rows.length)} label="leads" />
-        <Stat value={String(rows.filter((r) => r.prio === "P0").length)} label="P0, open and wanted" />
-        <Stat value={String(rows.filter((r) => r.prio === "P1").length)} label="P1, pacing well" />
-        <Stat value={String(cities.size)} label="cities" />
-        <Stat value={String(types.size)} label="business types" />
-      </Stats>
-
-      <TableBox>
-        <table className="w-full min-w-[920px] border-collapse text-[13px]">
-          <thead>
-            <tr>
-              <th className={TH}>Business, address, city</th>
-              <th className={TH}>Industry</th>
-              <th className={TH}>Prio</th>
-              <th className={TH}>Size</th>
-              <th className={TH}>Why that size</th>
-              <th className={TH}>Map</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id} className="hover:bg-[var(--accent-soft)]">
-                <td className={TD}>
-                  <div className="font-semibold">{r.name}</div>
-                  {r.address ? (
-                    <div className="text-[12.5px] text-[var(--muted)]">{r.address}</div>
-                  ) : null}
-                  <div className="text-[12.5px] text-[var(--muted)]">
-                    {r.city}
-                    {r.area ? ` · ${r.area}` : ""}
-                  </div>
-                </td>
-                <td className={TD}>
-                  <div>{r.industry}</div>
-                  <div className="text-[12.5px] text-[var(--muted)]">{r.businessType}</div>
-                </td>
-                <td className={TD}>
-                  <Pill tone={r.prio === "P0" ? "accent" : "soft"}>{r.prio}</Pill>
-                </td>
-                <td className={TD}>{r.size}</td>
-                <td className={`${TD} text-[12.5px] text-[var(--muted)]`}>{r.basis ?? "—"}</td>
-                <td className={TD}>
-                  {r.mapUrl ? (
-                    <a
-                      className="font-semibold whitespace-nowrap text-[var(--accent)] hover:underline"
-                      href={r.mapUrl}
-                    >
-                      Maps ↗
-                    </a>
-                  ) : (
-                    "—"
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableBox>
-
-      <Note>
-        Size is an estimate from the public footprint, not verified headcount. Not checked against
-        the CRM, so some may already be leads. Chains, franchises and government-run sites are left
-        out, following the CRM lead rules.
-      </Note>
-    </>
-  );
-}
-
-async function PendingTable() {
-  const rows = await getPending();
-  const weeks = new Set(rows.map((r) => r.week));
-
-  return (
-    <>
-      <Stats>
-        <Stat value={String(rows.length)} label="pending" />
-        <Stat value={String(weeks.size)} label="weeks" />
-        <Stat value={String(new Set(rows.map((r) => r.sdr)).size)} label="SDRs" />
-      </Stats>
-      <TableBox>
-        <table className="w-full min-w-[980px] border-collapse text-[13px]">
-          <thead>
-            <tr>
-              {["Week", "SDR", "Business", "Industry", "Location", "Target", "Granted", "Status"].map((h) => (
-                <th key={h} className={TH}>
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.key} className="hover:bg-[var(--accent-soft)]">
-                <td className={`${TD} whitespace-nowrap`}>{r.week}</td>
-                <td className={TD}>{r.sdr}</td>
-                <td className={`${TD} font-semibold`}>{r.name}</td>
-                <td className={TD}>{r.industry}</td>
-                <td className={`${TD} text-[12.5px] text-[var(--muted)]`}>{r.location ?? "—"}</td>
-                <td className={`${TD} tabular text-right`}>{r.target ?? "—"}</td>
-                <td className={`${TD} tabular text-right`}>{r.granted ?? "—"}</td>
-                <td className={TD}>{r.workStatus ?? r.status ?? "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableBox>
-    </>
-  );
-}
+/** Which note scope each tab reads. */
+const NOTE_SCOPE: Record<string, string> = {
+  "metro-manila": "mm",
+  cdo: "cdo",
+  isabela: "isa",
+  cebu: "cebu",
+  summary: "sum",
+};
 
 async function StatusTiers() {
   const tiers = await getStatusTiers();
@@ -178,10 +71,14 @@ async function Body({ params }: { params: PageProps<"/leads/[list]">["params"] }
   const { list } = await params;
 
   if (list === "pending") {
+    const [rows, notes] = await Promise.all([getPendingRows(), getNotes("pend")]);
     return (
       <>
-        <PageHead title="Pending for Onboarding" sub="Straight from the sheet, by week and SDR." />
-        <PendingTable />
+        <PageHead
+          title="Pending for Onboarding"
+          sub="Straight from the sheet, grouped by week. Recorders starts at the device target."
+        />
+        <PendingTable rows={rows} notes={notes} />
       </>
     );
   }
@@ -198,16 +95,40 @@ async function Body({ params }: { params: PageProps<"/leads/[list]">["params"] }
     );
   }
 
+  if (list === "summary") {
+    const [rows, overrides, notes] = await Promise.all([
+      getAllLeadRows(),
+      getTypeOverrides(),
+      getNotes("sum"),
+    ]);
+    return (
+      <>
+        <PageHead
+          title="Summary"
+          sub="A calculator by business type, across all four location lists."
+        />
+        <SummaryTable
+          rows={rows}
+          overrides={overrides}
+          locations={Object.values(LEAD_LIST_META).map((m) => m.title)}
+          notes={notes}
+        />
+      </>
+    );
+  }
+
   const key = LIST_BY_SLUG[list];
   if (!key) notFound();
+
+  const [rows, notes] = await Promise.all([getLeadRows(key), getNotes(NOTE_SCOPE[list] ?? "common")]);
 
   return (
     <>
       <PageHead
         title={LEAD_LIST_META[key].title}
-        sub="P0 = open and wanted. P1 = pacing well. Closing soon (P2) types are left out. Pulled from Google Maps listings on 2 and 3 Dec 2026."
+        sub="P0 = open and wanted. P1 = pacing well. Closing soon (P2) types are left out. Industry tiers follow the 26 Nov 2026 business type status page. Pulled from Google Maps listings on 2 and 3 Dec 2026."
       />
-      <LeadTable slug={list} />
+      <LeadsTable rows={rows} list={key} showPrioFilter={key === "MM"} notes={notes} />
     </>
   );
 }

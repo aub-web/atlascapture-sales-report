@@ -22,6 +22,25 @@ const data = JSON.parse(readFileSync(join(import.meta.dirname, "leads.json"), "u
   reg: RegRow[]; mm: MmRow[]; pend: PendRow[]; status: StatusRow[];
 };
 
+const types = JSON.parse(
+  readFileSync(join(import.meta.dirname, "business-types.json"), "utf8"),
+) as {
+  sizeBase: Record<string, number>;
+  profiles: {
+    type: string; tasks: string | null; hoursLow: number | null; hoursHigh: number | null;
+    shiftRating: string; shiftNote: string; weight: "LIGHT" | "NORMAL" | "HEAVY";
+  }[];
+};
+
+const refs = JSON.parse(
+  readFileSync(join(import.meta.dirname, "report-notes.json"), "utf8"),
+) as {
+  common: string[];
+  perTab: Record<string, string[]>;
+  locations: [string, string][];
+  pendingProfiles: Record<string, [string, number, number, string, string]>;
+};
+
 const LIST_BY_REGION: Record<string, "CDO" | "ISABELA" | "CEBU"> = {
   CDO: "CDO",
   Isabela: "ISABELA",
@@ -146,17 +165,40 @@ async function main() {
     key: r.k, name: r.name, sub: r.sub, desc: r.desc, groups: r.g as Prisma.InputJsonValue, rank: i,
   }));
 
+  const notes: Prisma.ReportNoteCreateManyInput[] = [
+    ...refs.common.map((text, rank) => ({ scope: "common", rank, text })),
+    ...Object.entries(refs.perTab).flatMap(([scope, list]) =>
+      list.map((text, rank) => ({ scope, rank, text })),
+    ),
+  ];
+
   await prisma.$transaction(async (tx) => {
     // Seeding is idempotent: clear what this script owns, then rewrite it.
+    // Recorder overrides are people's own edits, so they are left alone.
     await tx.utilizationSnapshot.deleteMany();
     await tx.utilizationTab.deleteMany();
     await tx.lead.deleteMany();
     await tx.pendingOnboarding.deleteMany();
     await tx.businessTypeStatus.deleteMany();
+    await tx.businessTypeProfile.deleteMany();
+    await tx.pendingProfile.deleteMany();
+    await tx.reportNote.deleteMany();
 
     await tx.lead.createMany({ data: leads });
     await tx.pendingOnboarding.createMany({ data: pending });
     await tx.businessTypeStatus.createMany({ data: statuses });
+    await tx.businessTypeProfile.createMany({ data: types.profiles });
+    await tx.reportNote.createMany({ data: notes });
+    await tx.pendingProfile.createMany({
+      data: Object.entries(refs.pendingProfiles).map(([profile, v]) => ({
+        profile,
+        businessType: v[0],
+        hoursLow: v[1],
+        hoursHigh: v[2],
+        shiftRating: v[3],
+        shiftNote: v[4],
+      })),
+    });
     await tx.utilizationTab.createMany({
       data: TABS.map((t, i) => ({ ...t, rank: i })),
     });
@@ -194,12 +236,17 @@ async function main() {
         numeric: m.numeric ?? null, unit: m.unit ?? null, rank: i,
       })),
     });
-  });
+    // Neon is a few hundred ms away and this writes ~500 rows, so the 5s
+    // interactive-transaction default is not enough.
+  }, { timeout: 120_000, maxWait: 20_000 });
 
   const counts = {
     leads: await prisma.lead.count(),
     pending: await prisma.pendingOnboarding.count(),
     statuses: await prisma.businessTypeStatus.count(),
+    profiles: await prisma.businessTypeProfile.count(),
+    pendingProfiles: await prisma.pendingProfile.count(),
+    notes: await prisma.reportNote.count(),
     tabs: await prisma.utilizationTab.count(),
     weeks: await prisma.utilizationWeek.count(),
     metrics: await prisma.utilizationMetric.count(),

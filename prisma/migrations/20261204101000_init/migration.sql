@@ -5,6 +5,9 @@ CREATE TYPE "Prio" AS ENUM ('P0', 'P1');
 CREATE TYPE "LeadList" AS ENUM ('MM', 'CDO', 'ISABELA', 'CEBU');
 
 -- CreateEnum
+CREATE TYPE "Weight" AS ENUM ('LIGHT', 'NORMAL', 'HEAVY');
+
+-- CreateEnum
 CREATE TYPE "Channel" AS ENUM ('DIRECT', 'EXTERNAL');
 
 -- CreateTable
@@ -25,6 +28,52 @@ CREATE TABLE "Lead" (
     "updatedAt" TIMESTAMPTZ(3) NOT NULL,
 
     CONSTRAINT "Lead_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "BusinessTypeProfile" (
+    "type" TEXT NOT NULL,
+    "tasks" TEXT,
+    "hoursLow" INTEGER,
+    "hoursHigh" INTEGER,
+    "shiftRating" TEXT NOT NULL DEFAULT 'Single shift',
+    "shiftNote" TEXT NOT NULL DEFAULT 'Normally one daytime shift',
+    "weight" "Weight" NOT NULL DEFAULT 'NORMAL',
+
+    CONSTRAINT "BusinessTypeProfile_pkey" PRIMARY KEY ("type")
+);
+
+-- CreateTable
+CREATE TABLE "TypeRecorderOverride" (
+    "key" TEXT NOT NULL,
+    "prio" "Prio" NOT NULL,
+    "type" TEXT NOT NULL,
+    "recorders" INTEGER NOT NULL,
+    "updatedAt" TIMESTAMPTZ(3) NOT NULL,
+
+    CONSTRAINT "TypeRecorderOverride_pkey" PRIMARY KEY ("key")
+);
+
+-- CreateTable
+CREATE TABLE "ReportNote" (
+    "id" TEXT NOT NULL,
+    "scope" TEXT NOT NULL,
+    "rank" INTEGER NOT NULL,
+    "text" TEXT NOT NULL,
+
+    CONSTRAINT "ReportNote_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "PendingProfile" (
+    "profile" TEXT NOT NULL,
+    "businessType" TEXT NOT NULL,
+    "hoursLow" INTEGER NOT NULL,
+    "hoursHigh" INTEGER NOT NULL,
+    "shiftRating" TEXT NOT NULL,
+    "shiftNote" TEXT NOT NULL,
+
+    CONSTRAINT "PendingProfile_pkey" PRIMARY KEY ("profile")
 );
 
 -- CreateTable
@@ -131,6 +180,12 @@ CREATE INDEX "Lead_city_idx" ON "Lead"("city");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Lead_list_name_city_key" ON "Lead"("list", "name", "city");
+
+-- CreateIndex
+CREATE INDEX "ReportNote_scope_idx" ON "ReportNote"("scope");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ReportNote_scope_rank_key" ON "ReportNote"("scope", "rank");
 
 -- CreateIndex
 CREATE INDEX "PendingOnboarding_week_idx" ON "PendingOnboarding"("week");
