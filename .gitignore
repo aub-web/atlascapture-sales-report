@@ -1,15 +1,44 @@
-# Secrets — never commit connection strings, tokens or keys
-.env
-.env.*
-*.env
-secrets.json
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# OS and editor noise
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
 .DS_Store
-Thumbs.db
-desktop.ini
-~$*
-*.log
+*.pem
 
-# Dependencies, if any are ever added
-node_modules/
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Prisma Client is generated from the schema on install
+/lib/generated

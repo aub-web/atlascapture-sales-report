@@ -1,41 +1,60 @@
 # Atlas Capture — Field Ops Sales Report
 
-One page that carries two field-ops reports for the Philippines, with a sidebar that
-switches between them and each report's own tabs hanging underneath as sub-tabs.
+A Next.js app carrying two field-ops reports for the Philippines. A sidebar switches
+between them and each report's own tabs hang underneath as sub-tabs. Everything on the
+page is read from Postgres (Neon) on the server.
 
-- **Weekly Utilization** — Direct by SDR and External by partner. A snapshot of the
-  headline figures read from the live dashboard on 4 Dec 2026: weekly hours per device
-  per day for both channels, attainment against the 6-hour target, and Studio QC
-  approval rates. Each sub-tab deep-links into the live dashboard for the per-SDR and
-  per-site detail.
-- **PH Leads by Prio Rating** — the full P0/P1 lead lists pulled from Google Maps
-  listings on 2–3 Dec 2026: Metro Manila/Bulacan/Laguna, CDO, Isabela and Cebu, plus
-  Pending for Onboarding, Business Type Status and a Summary calculator. Filters,
-  sorting, Copy as CSV and the device-allocation maths all work.
+- **Weekly Utilization** — Direct by SDR and External by partner. A dated reading of the
+  live dashboard: weekly hours per device per day for both channels, attainment against
+  the 6-hour target, and Studio QC approval rates. Each sub-tab deep-links into the live
+  dashboard for the per-SDR and per-site detail.
+- **PH Leads by Prio Rating** — the P0/P1 lead lists pulled from Google Maps listings on
+  2–3 Dec 2026: Metro Manila/Bulacan/Laguna, CDO, Isabela and Cebu, plus Pending for
+  Onboarding and the Business Type Status page.
 
 ## Running it
 
-It is a static site — `index.html` plus one data file. It needs a server rather than
-`file://`, because the page fetches `leads-data.json`:
+Copy `.env.example` to `.env` and fill in the two Neon URLs. They are different endpoints
+of the same database and both are needed:
 
-    npx --yes serve .
+- `DATABASE_URL` — the **pooled** endpoint (`...-pooler...`). Used by the app at runtime;
+  serverless invocations are short-lived, so pooling avoids exhausting connections.
+- `DIRECT_DATABASE_URL` — the **direct** endpoint (the same host without `-pooler`). Used
+  by the Prisma CLI. Migrations take a session-level advisory lock that the pooler does
+  not support; through the pooler they hang and then fail with P1002.
 
-Then open the address it prints. Any static host works, GitHub Pages included: set
-Pages to serve from the repository root and `index.html` is the entry point.
+```
+npm install          # also runs prisma generate
+npm run db:migrate   # apply migrations
+npm run db:seed      # load the report data
+npm run dev          # http://localhost:3000
+```
 
-## Files
+## How it is put together
 
-| File | What it is |
+| Path | What it is |
 | --- | --- |
-| `index.html` | The whole site — styles, markup and script |
-| `leads-data.json` | 336 lead records (regional, Metro Manila, pending, status tiers) |
+| `app/utilization/[tab]` | One page per dashboard tab, driven by `UtilizationTab` rows |
+| `app/leads/[list]` | The lead lists, Pending for Onboarding and Business Type Status |
+| `components/Sidebar.tsx` | The rail; its contents come from the database, not a hardcoded list |
+| `components/WeeklyChart.tsx` | Direct against External, with the target as a rule across the top |
+| `lib/data.ts` | Every read, each one cached and tagged |
+| `prisma/schema.prisma` | The data model |
+| `prisma/seed.ts` | Loads `prisma/leads.json` and the recorded dashboard reading |
+| `legacy/` | The original single-file static version, kept for reference |
+
+Reads are wrapped in `use cache` with `cacheLife("hours")` and tagged, so every route
+prerenders and a write only has to revalidate its tag. `params` is read inside the
+`<Suspense>` boundary on both dynamic routes, which keeps the shell static and navigation
+between tabs instant.
+
+Adding a utilization tab or changing a sidebar label is a row in the database, not an edit
+to the components.
 
 ## Notes
 
-- The page is theme-aware; it follows the viewer's light or dark setting.
-- Recorder counts on the leads tables save to shared storage when the page runs as a
-  Claude artifact. Served as a plain static site, they fall back to per-browser storage.
-- The Utilization figures are a dated snapshot, not a live feed. Re-read them from the
-  source dashboard when they go stale.
-- No credentials belong in this repository. Anything that needs one reads it from the
-  environment, and `.env` files are ignored.
+- The Utilization figures are a **dated reading**, not a live feed. `UtilizationSnapshot`
+  records when the dashboard was read; add a new snapshot rather than editing the old one,
+  and the app shows the most recent.
+- No credentials belong in this repository. `.env` is ignored; `.env.example` shows the
+  shape with the values stripped out.

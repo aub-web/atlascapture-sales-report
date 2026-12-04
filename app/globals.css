@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* Layout: a Blush Wine rail lists the two reports, each report's own tabs hang
+   under it as sub-tabs, and the report fills the rest of the window. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #16212b;
+  --muted: #5b6b78;
+  --line: #dde3e8;
+  --accent: #0b6e7f;
+  --accent-soft: #e1f1f3;
+
+  --rail: #6f1f3b;
+  --rail-deep: #5c1a31;
+  --rail-ink: #fbeef2;
+  --rail-muted: #d7a9b9;
+  --rail-line: rgb(255 255 255 / 16%);
+  --rail-sel: #8d2b4d;
+  --rail-mark: #f0c9d6;
+
+  --c-direct: #0b6e7f;
+  --c-external: #9c4f73;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10171d;
+    --surface: #18222b;
+    --ink: #e7edf2;
+    --muted: #9aa9b5;
+    --line: #2a3742;
+    --accent: #5cc4d4;
+    --accent-soft: #16343a;
+
+    --rail: #511729;
+    --rail-deep: #3f111f;
+    --rail-ink: #f3dde4;
+    --rail-muted: #c0939f;
+    --rail-line: rgb(255 255 255 / 10%);
+    --rail-sel: #6f1f3b;
+    --rail-mark: #e6b3c4;
+
+    --c-direct: #5cc4d4;
+    --c-external: #cf8fae;
+
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-rail: var(--rail);
+  --color-rail-deep: var(--rail-deep);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-sel: var(--rail-sel);
+  --color-rail-mark: var(--rail-mark);
+  --color-direct: var(--c-direct);
+  --color-external: var(--c-external);
+  --font-display: var(--font-archivo), "Segoe UI", system-ui, sans-serif;
+  --font-sans: var(--font-plex), "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

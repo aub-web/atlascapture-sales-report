@@ -1,0 +1,192 @@
+// Field Ops sales report — Neon Postgres.
+//
+// Two reports live here. Leads and their supporting tables are the operational
+// side: rows an SDR reads, filters and edits. Utilization is a periodic snapshot
+// read off the live dashboard, so each figure records when it was read.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- leads
+
+enum Prio {
+  P0
+  P1
+}
+
+/// Which lead list a row belongs to — one tab in the report.
+enum LeadList {
+  MM
+  CDO
+  ISABELA
+  CEBU
+}
+
+model Lead {
+  id           String   @id @default(cuid())
+  list         LeadList
+  name         String
+  city         String
+  /// Sub-area within the Metro Manila list: Metro Manila, Bulacan or Laguna.
+  area         String?
+  industry     String
+  businessType String
+  prio         Prio
+  /// Small, Small–Medium, Medium, Medium–Large, Large. Estimated from the
+  /// public footprint, not verified headcount.
+  size         String
+  /// Why that size was given, e.g. "Single site, very busy listing".
+  basis        String?
+  address      String?
+  mapUrl       String?
+  /// Operator's own count of people doing hands-on tasks who could wear a
+  /// device. Null means nobody has overridden the estimate yet.
+  recorders    Int?
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([list, name, city])
+  @@index([list, prio])
+  @@index([industry])
+  @@index([city])
+}
+
+// ------------------------------------------------- pending for onboarding
+
+model PendingOnboarding {
+  /// Stable key carried over from the sheet, e.g. "pend.Nov-2-8-PICKLEBALL".
+  key        String   @id
+  week       String
+  checked    Boolean  @default(false)
+  sdr        String
+  industry   String
+  name       String
+  location   String?
+  /// Target and granted device counts from the sheet.
+  target     Int?
+  granted    Int?
+  /// Date as written in the sheet (MM/DD/YYYY), kept verbatim.
+  dateText   String?
+  workStatus String?
+  sr         String?
+  remarks    String?
+  prRating   String?
+  status     String?
+  prio       String?
+  profile    String?
+  note       String?
+  recorders  Int?
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([week])
+  @@index([sdr])
+}
+
+// ------------------------------------------------------ business type status
+
+model BusinessTypeStatus {
+  id     String @id @default(cuid())
+  /// P0, P1, P2, "Ask first". Not unique on its own: P0 is split into two
+  /// tiers ("No footage yet: most wanted" and "Some footage, want more"),
+  /// which is what `sub` distinguishes.
+  key    String
+  name   String
+  sub    String
+  desc   String
+  /// [[industry, [businessType, ...]], ...] as published on the status page.
+  groups Json
+  rank   Int
+
+  @@unique([key, sub])
+  @@index([rank])
+}
+
+// ---------------------------------------------------------- utilization
+
+enum Channel {
+  DIRECT
+  EXTERNAL
+}
+
+/// One reading of the live dashboard. Everything below hangs off it, so an
+/// older reading is never silently mixed with a newer one.
+model UtilizationSnapshot {
+  id          String   @id @default(cuid())
+  /// When the dashboard was read.
+  readAt      DateTime @db.Timestamptz(3)
+  /// The period the dashboard covered, e.g. "2 Nov to 2 Dec 2026".
+  periodLabel String
+  /// Caveats shown with the figures, e.g. the partial trailing week.
+  note        String?
+  sourceUrl   String?
+
+  weeks   UtilizationWeek[]
+  metrics UtilizationMetric[]
+
+  @@index([readAt])
+}
+
+model UtilizationWeek {
+  id         String  @id @default(cuid())
+  snapshotId String
+  channel    Channel
+  /// "Nov 2–8" etc., in the dashboard's own wording.
+  label      String
+  /// Position in the period, 0-based, so weeks sort without parsing labels.
+  ordinal    Int
+  /// True for a week the dashboard itself flags as incomplete.
+  partial    Boolean @default(false)
+
+  hoursPerDevicePerDay Decimal  @db.Decimal(6, 2)
+  devicesDeployed      Decimal? @db.Decimal(10, 2)
+  activeDevices        Decimal? @db.Decimal(10, 2)
+  uniqueDevices        Int?
+
+  snapshot UtilizationSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@unique([snapshotId, channel, ordinal])
+  @@index([snapshotId, channel])
+}
+
+/// A headline figure belonging to one tab of the source dashboard.
+model UtilizationMetric {
+  id         String  @id @default(cuid())
+  snapshotId String
+  /// The dashboard tab this belongs to: direct, performance, external,
+  /// external-performance, ph-performance, approval. Doubles as the route
+  /// segment, and as the anchor used to deep-link back to the dashboard.
+  tab        String
+  key        String
+  label      String
+  /// Kept as text so "282 of 405" and "1.4" are both shown exactly as read.
+  value      String
+  /// Numeric form where one exists, for charting and comparison.
+  numeric    Decimal? @db.Decimal(12, 2)
+  unit       String?
+  rank       Int
+
+  snapshot UtilizationSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@unique([snapshotId, tab, key])
+  @@index([snapshotId, tab])
+}
+
+/// One tab of the source dashboard: its name, its standfirst and where it
+/// lives, so the sidebar and the deep links are data rather than hardcoded.
+model UtilizationTab {
+  /// direct, performance, external, external-performance, ph-performance, approval
+  slug      String @id
+  title     String
+  /// Short line under the title in the sidebar.
+  subtitle  String?
+  /// The paragraph the dashboard shows above the table.
+  standfirst String?
+  /// Hash on the source dashboard, e.g. "#direct".
+  sourceHash String?
+  rank      Int
+}
