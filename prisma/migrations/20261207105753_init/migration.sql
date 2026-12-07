@@ -143,6 +143,40 @@ CREATE TABLE "UtilizationWeek" (
 );
 
 -- CreateTable
+CREATE TABLE "UtilizationRow" (
+    "id" TEXT NOT NULL,
+    "snapshotId" TEXT NOT NULL,
+    "channel" "Channel" NOT NULL DEFAULT 'DIRECT',
+    "name" TEXT NOT NULL,
+    "rank" INTEGER NOT NULL,
+    "isTotal" BOOLEAN NOT NULL DEFAULT false,
+    "activeDevices" INTEGER NOT NULL,
+    "inactiveDevices" INTEGER NOT NULL,
+    "overallRate" DECIMAL(6,2) NOT NULL,
+    "overallActive" DECIMAL(10,2),
+    "overallUnique" INTEGER,
+    "overallSdFull" DECIMAL(10,2),
+    "overallSdEmpty" DECIMAL(10,2),
+
+    CONSTRAINT "UtilizationRow_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "UtilizationRowWeek" (
+    "id" TEXT NOT NULL,
+    "rowId" TEXT NOT NULL,
+    "ordinal" INTEGER NOT NULL,
+    "rate" DECIMAL(6,2),
+    "devicesDeployed" DECIMAL(10,2),
+    "activeDevices" DECIMAL(10,2),
+    "uniqueDevices" INTEGER,
+    "sdFull" DECIMAL(10,2),
+    "sdEmpty" DECIMAL(10,2),
+
+    CONSTRAINT "UtilizationRowWeek_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "UtilizationMetric" (
     "id" TEXT NOT NULL,
     "snapshotId" TEXT NOT NULL,
@@ -209,6 +243,15 @@ CREATE INDEX "UtilizationWeek_snapshotId_channel_idx" ON "UtilizationWeek"("snap
 CREATE UNIQUE INDEX "UtilizationWeek_snapshotId_channel_ordinal_key" ON "UtilizationWeek"("snapshotId", "channel", "ordinal");
 
 -- CreateIndex
+CREATE INDEX "UtilizationRow_snapshotId_channel_rank_idx" ON "UtilizationRow"("snapshotId", "channel", "rank");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "UtilizationRow_snapshotId_channel_name_key" ON "UtilizationRow"("snapshotId", "channel", "name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "UtilizationRowWeek_rowId_ordinal_key" ON "UtilizationRowWeek"("rowId", "ordinal");
+
+-- CreateIndex
 CREATE INDEX "UtilizationMetric_snapshotId_tab_idx" ON "UtilizationMetric"("snapshotId", "tab");
 
 -- CreateIndex
@@ -216,6 +259,12 @@ CREATE UNIQUE INDEX "UtilizationMetric_snapshotId_tab_key_key" ON "UtilizationMe
 
 -- AddForeignKey
 ALTER TABLE "UtilizationWeek" ADD CONSTRAINT "UtilizationWeek_snapshotId_fkey" FOREIGN KEY ("snapshotId") REFERENCES "UtilizationSnapshot"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "UtilizationRow" ADD CONSTRAINT "UtilizationRow_snapshotId_fkey" FOREIGN KEY ("snapshotId") REFERENCES "UtilizationSnapshot"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "UtilizationRowWeek" ADD CONSTRAINT "UtilizationRowWeek_rowId_fkey" FOREIGN KEY ("rowId") REFERENCES "UtilizationRow"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "UtilizationMetric" ADD CONSTRAINT "UtilizationMetric_snapshotId_fkey" FOREIGN KEY ("snapshotId") REFERENCES "UtilizationSnapshot"("id") ON DELETE CASCADE ON UPDATE CASCADE;

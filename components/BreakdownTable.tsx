@@ -11,7 +11,7 @@ type Week = {
   sdEmpty: number | null;
 };
 
-export type Sdr = {
+export type BreakdownRow = {
   id: string;
   name: string;
   isTotal: boolean;
@@ -78,20 +78,24 @@ function Cell({
   );
 }
 
-export default function SdrTable({
-  sdrs,
+export default function BreakdownTable({
+  rows,
   weekLabels,
   target,
+  heading,
+  firstColumn,
 }: {
-  sdrs: Sdr[];
+  rows: BreakdownRow[];
   weekLabels: { label: string; partial: boolean }[];
   target: number;
+  heading: string;
+  firstColumn: string;
 }) {
-  if (!sdrs.length) return null;
+  if (!rows.length) return null;
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="m-0 font-[family-name:var(--font-display)] text-base">By SDR</h2>
+      <h2 className="m-0 font-[family-name:var(--font-display)] text-base">{heading}</h2>
       <p className="m-0 max-w-[86ch] text-[12.5px] text-[var(--muted)]">
         D = devices deployed from the device sheet, A = active devices (average recording per day),
         U = unique devices (most recording on a single day). SD full and SD empty are the average
@@ -103,7 +107,7 @@ export default function SdrTable({
         <table className="w-full min-w-[1180px] border-collapse text-[13px]">
           <thead>
             <tr>
-              <th className={`${TH} text-left`}>SDR</th>
+              <th className={`${TH} text-left`}>{firstColumn}</th>
               <th className={`${TH} text-left`}>Devices</th>
               {weekLabels.map((w) => (
                 <th key={w.label} className={TH}>
@@ -117,7 +121,7 @@ export default function SdrTable({
             </tr>
           </thead>
           <tbody>
-            {sdrs.map((s) => (
+            {rows.map((s) => (
               <tr
                 key={s.id}
                 className={

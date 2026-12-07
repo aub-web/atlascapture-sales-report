@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import SdrTable from "@/components/SdrTable";
+import BreakdownTable from "@/components/BreakdownTable";
 import WeeklyChart from "@/components/WeeklyChart";
 import { Note, PageHead, Pill, Stat, Stats, TableBox, Wrap } from "@/components/ui";
 import { getLatestSnapshot, getUtilizationTabs } from "@/lib/data";
@@ -39,6 +39,12 @@ async function Body({ params }: { params: PageProps<"/utilization/[tab]">["param
   const weekTable =
     tab === "direct" ? "DIRECT" : tab === "external" ? "EXTERNAL" : null;
   const weeks = weekTable ? snapshot.weeks.filter((w) => w.channel === weekTable) : [];
+
+  // The per-SDR table on Direct, the per-team table on External.
+  const breakdownChannel = tab === "direct" ? "DIRECT" : tab === "external" ? "EXTERNAL" : null;
+  const breakdown = breakdownChannel
+    ? snapshot.rows.filter((r) => r.channel === breakdownChannel)
+    : [];
 
   return (
     <>
@@ -120,13 +126,15 @@ async function Body({ params }: { params: PageProps<"/utilization/[tab]">["param
         </TableBox>
       ) : null}
 
-      {tab === "direct" && snapshot.sdrs.length ? (
-        <SdrTable
-          sdrs={snapshot.sdrs}
+      {breakdown.length ? (
+        <BreakdownTable
+          rows={breakdown}
           weekLabels={snapshot.weeks
-            .filter((w) => w.channel === "DIRECT")
+            .filter((w) => w.channel === breakdownChannel)
             .map((w) => ({ label: w.label, partial: w.partial }))}
           target={6}
+          heading={breakdownChannel === "DIRECT" ? "By SDR" : "By partner team"}
+          firstColumn={breakdownChannel === "DIRECT" ? "SDR" : "Partner team"}
         />
       ) : null}
 

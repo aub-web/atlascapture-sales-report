@@ -212,8 +212,8 @@ export async function getLatestSnapshot() {
     include: {
       weeks: { orderBy: [{ channel: "asc" }, { ordinal: "asc" }] },
       metrics: { orderBy: { rank: "asc" } },
-      sdrs: {
-        orderBy: { rank: "asc" },
+      rows: {
+        orderBy: [{ channel: "asc" }, { rank: "asc" }],
         include: { weeks: { orderBy: { ordinal: "asc" } } },
       },
     },
@@ -236,7 +236,7 @@ export async function getLatestSnapshot() {
       ...m,
       numeric: m.numeric === null ? null : Number(m.numeric),
     })),
-    sdrs: snapshot.sdrs.map((s) => ({
+    rows: snapshot.rows.map((s) => ({
       ...s,
       overallRate: Number(s.overallRate),
       overallActive: num(s.overallActive),

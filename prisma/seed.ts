@@ -53,6 +53,10 @@ const sdrData = JSON.parse(
   }[];
 };
 
+const partnerData = JSON.parse(
+  readFileSync(join(import.meta.dirname, "utilization-partner.json"), "utf8"),
+) as { rows: typeof sdrData.rows };
+
 const refs = JSON.parse(
   readFileSync(join(import.meta.dirname, "report-notes.json"), "utf8"),
 ) as {
@@ -258,12 +262,18 @@ async function main() {
       })),
     });
 
-    // Per-SDR rows, with their weeks. createMany cannot write the relation, so
-    // each SDR is created with its weeks nested.
-    for (const [rank, row] of sdrData.rows.entries()) {
-      await tx.utilizationSdr.create({
+    // Per-SDR and per-partner-team rows, with their weeks. createMany cannot
+    // write the relation, so each row is created with its weeks nested.
+    const breakdown: [("DIRECT" | "EXTERNAL"), typeof sdrData.rows][] = [
+      ["DIRECT", sdrData.rows],
+      ["EXTERNAL", partnerData.rows],
+    ];
+    for (const [channel, rows] of breakdown)
+    for (const [rank, row] of rows.entries()) {
+      await tx.utilizationRow.create({
         data: {
           snapshotId: snapshot.id,
+          channel,
           name: row.name,
           rank,
           isTotal: Boolean(row.isTotal),
@@ -302,8 +312,8 @@ async function main() {
     tabs: await prisma.utilizationTab.count(),
     weeks: await prisma.utilizationWeek.count(),
     metrics: await prisma.utilizationMetric.count(),
-    sdrs: await prisma.utilizationSdr.count(),
-    sdrWeeks: await prisma.utilizationSdrWeek.count(),
+    breakdownRows: await prisma.utilizationRow.count(),
+    breakdownWeeks: await prisma.utilizationRowWeek.count(),
   };
   console.log(counts);
 }

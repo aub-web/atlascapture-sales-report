@@ -185,7 +185,7 @@ model UtilizationSnapshot {
 
   weeks   UtilizationWeek[]
   metrics UtilizationMetric[]
-  sdrs    UtilizationSdr[]
+  rows    UtilizationRow[]
 
   @@index([readAt])
 }
@@ -215,9 +215,11 @@ model UtilizationWeek {
 /// One row of the Direct Business table: an SDR, or the "All SDRs" total.
 /// This is the layer that says *who* is under target, as opposed to the
 /// headline figure that only says the team is.
-model UtilizationSdr {
+model UtilizationRow {
   id         String  @id @default(cuid())
   snapshotId String
+  /// DIRECT rows are SDRs; EXTERNAL rows are partner teams.
+  channel    Channel @default(DIRECT)
   name       String
   rank       Int
   /// True for the "All SDRs" row, so it can be pinned above the rest.
@@ -235,18 +237,18 @@ model UtilizationSdr {
   overallSdEmpty Decimal? @db.Decimal(10, 2)
 
   snapshot UtilizationSnapshot  @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
-  weeks    UtilizationSdrWeek[]
+  weeks    UtilizationRowWeek[]
 
-  @@unique([snapshotId, name])
-  @@index([snapshotId, rank])
+  @@unique([snapshotId, channel, name])
+  @@index([snapshotId, channel, rank])
 }
 
 /// One SDR's figures for one week. Everything is nullable because the
 /// dashboard shows a dash where there were no devices on the sheet that week,
 /// which is different from a zero.
-model UtilizationSdrWeek {
+model UtilizationRowWeek {
   id      String @id @default(cuid())
-  sdrId   String
+  rowId   String
   ordinal Int
 
   rate            Decimal? @db.Decimal(6, 2)
@@ -257,9 +259,9 @@ model UtilizationSdrWeek {
   sdFull          Decimal? @db.Decimal(10, 2)
   sdEmpty         Decimal? @db.Decimal(10, 2)
 
-  sdr UtilizationSdr @relation(fields: [sdrId], references: [id], onDelete: Cascade)
+  row UtilizationRow @relation(fields: [rowId], references: [id], onDelete: Cascade)
 
-  @@unique([sdrId, ordinal])
+  @@unique([rowId, ordinal])
 }
 
 /// A headline figure belonging to one tab of the source dashboard.

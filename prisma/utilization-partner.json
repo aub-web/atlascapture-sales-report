@@ -1,0 +1,71 @@
+{
+  "_comment": "External Partner team rows, read off the live dashboard on 7 Dec 2026. Only the team rows are here, not the 135 individual sites: devices are counted per partner, not per site, so the rate lives on the team row. Same cell shape as the SDR file: [rate, devicesDeployed, activeDevices, uniqueDevices, sdFull, sdEmpty] per week, and overall as [rate, activeDevices, uniqueDevices, sdFull, sdEmpty]. The four teams sum to the total: 3+39+0+29 = 71 active, 3+17+0+44 = 64 inactive.",
+  "rows": [
+    {
+      "name": "All external teams",
+      "isTotal": true,
+      "activeDevices": 71,
+      "inactiveDevices": 64,
+      "byWeek": [
+        [1.3, 370.2, 209.4, 258, 242.5, 67.0],
+        [2.3, 339.7, 251.5, 303, 230.2, 38.3],
+        [1.9, 305.5, 180.6, 226, 227.2, 31.0],
+        [1.6, 321.0, 179.1, 218, 183.0, 36.2],
+        [0.2, 328.0, 49.5, 51, 90.0, 18.0]
+      ],
+      "overall": [1.6, 174.0, 430, 239.7, 58.1]
+    },
+    {
+      "name": "External partner sales: Michael Farmer",
+      "activeDevices": 29,
+      "inactiveDevices": 44,
+      "byWeek": [
+        [1.3, 182.2, 115.0, 138, 113.5, 43.0],
+        [1.8, 168.8, 142.8, 167, 114.6, 34.6],
+        [1.5, 138.5, 74.0, 94, 92.2, 8.8],
+        [1.9, 145.2, 101.1, 121, 86.7, 25.7],
+        [0.2, 139.0, 37.5, 39, 23.0, 15.0]
+      ],
+      "overall": [1.5, 94.1, 255, 125.6, 45.2]
+    },
+    {
+      "name": "External partner sales: Others",
+      "activeDevices": 39,
+      "inactiveDevices": 17,
+      "byWeek": [
+        [1.9, 100.0, 71.1, 89, 54.0, 7.0],
+        [3.8, 100.5, 78.1, 89, 88.9, 2.0],
+        [2.6, 99.5, 70.0, 87, 77.0, 6.2],
+        [2.3, 100.0, 71.2, 89, 68.3, 2.5],
+        [0.4, 100.0, 12.0, 12, 67.0, 3.0]
+      ],
+      "overall": [2.4, 60.5, 127, 71.4, 4.0]
+    },
+    {
+      "name": "External partner sales: Mark Bonito",
+      "activeDevices": 3,
+      "inactiveDevices": 3,
+      "byWeek": [
+        [0.7, 88.0, 23.3, 31, 75.0, 17.0],
+        [1.4, 70.4, 30.6, 47, 26.7, 1.7],
+        [1.7, 67.5, 36.6, 45, 58.0, 16.0],
+        [0.3, 65.8, 6.8, 8, 28.0, 8.0],
+        [0.0, 69.0, 0.0, 0, null, null]
+      ],
+      "overall": [0.9, 19.5, 48, 42.7, 8.9]
+    },
+    {
+      "name": "External partner sales: Daniel Ilao",
+      "activeDevices": 0,
+      "inactiveDevices": 0,
+      "byWeek": [
+        [null, null, null, null, null, null],
+        [null, null, null, null, null, null],
+        [null, null, null, null, null, null],
+        [0.0, 10.0, 0.0, 0, null, null],
+        [0.0, 20.0, 0.0, 0, null, null]
+      ],
+      "overall": [0.0, null, null, null, null]
+    }
+  ]
+}
