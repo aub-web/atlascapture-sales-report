@@ -51,6 +51,37 @@ between tabs instant.
 Adding a utilization tab or changing a sidebar label is a row in the database, not an edit
 to the components.
 
+## Deploying to Netlify
+
+`netlify.toml` carries the build command, publish directory, Node version and the
+Next.js plugin, so the build fields in Netlify's UI should be left empty — the file
+wins over them anyway.
+
+What the UI *must* supply is the two database URLs, under
+**Site configuration → Environment variables**:
+
+| Key | Value |
+| --- | --- |
+| `DATABASE_URL` | the pooled Neon endpoint (hostname contains `-pooler`) |
+| `DIRECT_DATABASE_URL` | the same endpoint without `-pooler` |
+
+Two things to get right, both of which have bitten this project:
+
+- **Tick the Builds scope.** Netlify scopes each variable (Builds / Functions /
+  Runtime / Post processing). A variable scoped only to Functions is invisible to
+  the build, and the build is where it is needed first.
+- **Check you are on this site**, in the team that owns it. Variables set on another
+  site or team look saved and do nothing here.
+
+The build prerenders every route, and those pages read from Postgres, so a missing
+`DATABASE_URL` fails the build rather than just the running site. `lib/prisma.ts`
+checks for it and says so by name; without that check the pg driver falls back to
+`localhost:5432` and the build dies with a bare `ECONNREFUSED` that names a Prisma
+model and nothing else.
+
+Migrations do not run on deploy. To change that, make the build command
+`npm run db:migrate && npm run build`, which is what `DIRECT_DATABASE_URL` is for.
+
 ## Notes
 
 - The Utilization figures are a **dated reading**, not a live feed. `UtilizationSnapshot`
