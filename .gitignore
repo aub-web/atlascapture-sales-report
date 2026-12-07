@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Prisma Client is generated from the schema on install
 /lib/generated
+
+# Local Netlify folder
+.netlify
