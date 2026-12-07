@@ -212,9 +212,15 @@ export async function getLatestSnapshot() {
     include: {
       weeks: { orderBy: [{ channel: "asc" }, { ordinal: "asc" }] },
       metrics: { orderBy: { rank: "asc" } },
+      sdrs: {
+        orderBy: { rank: "asc" },
+        include: { weeks: { orderBy: { ordinal: "asc" } } },
+      },
     },
   });
   if (!snapshot) return null;
+
+  const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
   // Decimal doesn't cross the server/client boundary; the report only ever
   // shows these as numbers, so convert once here.
@@ -229,6 +235,21 @@ export async function getLatestSnapshot() {
     metrics: snapshot.metrics.map((m) => ({
       ...m,
       numeric: m.numeric === null ? null : Number(m.numeric),
+    })),
+    sdrs: snapshot.sdrs.map((s) => ({
+      ...s,
+      overallRate: Number(s.overallRate),
+      overallActive: num(s.overallActive),
+      overallSdFull: num(s.overallSdFull),
+      overallSdEmpty: num(s.overallSdEmpty),
+      weeks: s.weeks.map((w) => ({
+        ...w,
+        rate: num(w.rate),
+        devicesDeployed: num(w.devicesDeployed),
+        activeDevices: num(w.activeDevices),
+        sdFull: num(w.sdFull),
+        sdEmpty: num(w.sdEmpty),
+      })),
     })),
   };
 }

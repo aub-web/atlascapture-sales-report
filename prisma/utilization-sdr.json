@@ -1,0 +1,163 @@
+{
+  "_comment": "Direct Business (SDR) rows, read off the live dashboard on 4 Dec 2026 and re-read 7 Dec. Per week: [rate, devicesDeployed, activeDevices, uniqueDevices, sdFull, sdEmpty]; null where the dashboard shows a dash, meaning no devices on the sheet that week. 'overall' is the Overall column: [rate, activeDevices, uniqueDevices, sdFull, sdEmpty] — it has no devicesDeployed.",
+  "weeks": ["Nov 2–8", "Nov 9–15", "Nov 16–22", "Nov 23–29", "Nov 30–Dec 2"],
+  "rows": [
+    {
+      "name": "All SDRs",
+      "isTotal": true,
+      "activeDevices": 49,
+      "inactiveDevices": 59,
+      "byWeek": [
+        [1.8, 296.2, 204.3, 251, 171.1, 104.8],
+        [1.7, 293.0, 189.1, 225, 228.6, 115.7],
+        [1.2, 273.0, 164.2, 199, 164.8, 136.5],
+        [1.2, 199.8, 128.7, 160, 143.3, 132.2],
+        [0.2, 192.0, 45.0, 47, 105.0, 68.0]
+      ],
+      "overall": [1.4, 146.3, 364, 232.4, 179.1]
+    },
+    {
+      "name": "Keeby Boy Biñas",
+      "activeDevices": 1,
+      "inactiveDevices": 0,
+      "byWeek": [
+        [2.6, 1.5, 1.6, 2, 1.5, 1.2],
+        [2.9, 2.0, 1.8, 2, 1.2, 1.7],
+        [1.4, 2.0, 1.0, 1, 0.8, 2.2],
+        [4.0, 2.0, 1.5, 2, 1.3, 1.0],
+        [0.7, 2.0, 2.0, 2, 2.0, 1.0]
+      ],
+      "overall": [2.5, 1.6, 2, 1.2, 1.5]
+    },
+    {
+      "name": "Emannuel Santos",
+      "activeDevices": 12,
+      "inactiveDevices": 13,
+      "byWeek": [
+        [2.6, 72.3, 54.3, 65, 50.4, 26.8],
+        [2.4, 74.1, 62.6, 70, 58.9, 26.0],
+        [1.2, 70.5, 53.0, 66, 38.1, 35.5],
+        [1.0, 43.7, 48.4, 55, 28.2, 45.0],
+        [0.2, 42.0, 7.0, 7, 26.0, 19.0]
+      ],
+      "overall": [1.8, 45.1, 133, 55.1, 45.1]
+    },
+    {
+      "name": "Verly Reyes",
+      "activeDevices": 4,
+      "inactiveDevices": 3,
+      "byWeek": [
+        [1.7, 13.0, 10.4, 12, 9.5, 3.5],
+        [2.4, 18.5, 15.6, 17, 18.0, 2.5],
+        [1.3, 18.0, 8.4, 10, 11.7, 7.3],
+        [2.3, 11.5, 7.6, 9, 11.4, 6.2],
+        [0.3, 11.0, 7.0, 7, 10.0, 2.0]
+      ],
+      "overall": [1.8, 9.8, 18, 17.3, 7.3]
+    },
+    {
+      "name": "Daniel Ilao",
+      "activeDevices": 8,
+      "inactiveDevices": 11,
+      "byWeek": [
+        [1.8, 64.1, 45.5, 54, 38.2, 25.2],
+        [1.5, 64.0, 29.7, 35, 32.9, 35.2],
+        [1.4, 58.0, 30.2, 37, 32.0, 29.2],
+        [1.7, 39.7, 17.5, 22, 25.0, 28.6],
+        [0.4, 37.0, 8.5, 9, 20.0, 16.0]
+      ],
+      "overall": [1.5, 26.3, 60, 40.1, 41.6]
+    },
+    {
+      "name": "Ma. Kristina Cazzandra Consulta",
+      "activeDevices": 2,
+      "inactiveDevices": 0,
+      "byWeek": [
+        [1.3, 20.5, 18.8, 21, 10.5, 0.5],
+        [2.2, 21.1, 15.1, 20, 20.6, 0.4],
+        [1.2, 21.0, 13.7, 16, 10.0, 1.0],
+        [1.6, 8.8, 9.5, 13, 9.0, 2.0],
+        [0.0, 3.0, 0.0, 0, null, null]
+      ],
+      "overall": [1.5, 11.4, 21, 20.0, 1.0]
+    },
+    {
+      "name": "Joana Latagan",
+      "activeDevices": 8,
+      "inactiveDevices": 6,
+      "byWeek": [
+        [1.6, 22.8, 13.3, 20, 11.8, 21.2],
+        [1.9, 12.8, 8.8, 11, 12.9, 6.6],
+        [1.3, 14.0, 13.3, 14, 9.3, 10.7],
+        [0.9, 13.7, 9.5, 12, 8.0, 5.8],
+        [0.1, 13.0, 4.0, 4, 6.0, 6.0]
+      ],
+      "overall": [1.3, 9.8, 28, 16.6, 24.1]
+    },
+    {
+      "name": "Dan Philip Palma",
+      "activeDevices": 1,
+      "inactiveDevices": 0,
+      "byWeek": [
+        [null, null, null, null, null, null],
+        [null, null, null, null, null, null],
+        [null, null, null, null, null, null],
+        [1.7, 3.0, 2.3, 3, 2.7, 0.3],
+        [0.5, 3.0, 2.0, 3, 3.0, 0.0]
+      ],
+      "overall": [1.3, 0.9, 3, 2.8, 0.2]
+    },
+    {
+      "name": "Maricar Reyes",
+      "activeDevices": 7,
+      "inactiveDevices": 13,
+      "byWeek": [
+        [2.0, 54.5, 37.8, 48, 30.5, 6.0],
+        [1.4, 61.7, 35.5, 44, 59.3, 16.7],
+        [0.9, 56.5, 27.7, 33, 42.8, 32.2],
+        [0.7, 44.0, 17.5, 23, 41.0, 26.0],
+        [0.0, 46.0, 2.0, 2, 19.0, 18.0]
+      ],
+      "overall": [1.1, 24.1, 59, 53.1, 26.9]
+    },
+    {
+      "name": "Robin Tano",
+      "activeDevices": 3,
+      "inactiveDevices": 4,
+      "byWeek": [
+        [0.5, 23.2, 17.6, 23, 13.7, 11.4],
+        [0.8, 22.4, 12.2, 16, 11.6, 17.6],
+        [1.0, 22.0, 9.7, 13, 11.9, 12.1],
+        [1.2, 14.2, 6.9, 12, 6.2, 10.8],
+        [0.5, 13.0, 6.5, 7, 12.0, 1.0]
+      ],
+      "overall": [0.8, 10.6, 28, 12.1, 14.6]
+    },
+    {
+      "name": "Roger Eval Jr.",
+      "activeDevices": 3,
+      "inactiveDevices": 5,
+      "byWeek": [
+        [0.9, 12.5, 5.0, 6, 5.0, 9.0],
+        [1.2, 10.0, 7.8, 10, 6.4, 7.0],
+        [0.8, 11.0, 7.2, 9, 4.7, 5.3],
+        [1.0, 19.2, 8.0, 9, 7.5, 5.5],
+        [0.2, 22.0, 6.0, 6, 7.0, 5.0]
+      ],
+      "overall": [0.8, 6.8, 12, 7.1, 14.5]
+    },
+    {
+      "name": "No SDR in Studio",
+      "activeDevices": 0,
+      "inactiveDevices": 4,
+      "byWeek": [
+        [0.0, 11.8, 0.0, 0, null, null],
+        [0.0, 6.4, 0.0, 0, 6.8, 2.0],
+        [null, null, null, null, 3.5, 1.0],
+        [null, null, null, null, 3.0, 1.0],
+        [null, null, null, null, null, null]
+      ],
+      "overall": [0.0, null, null, 7.0, 2.3]
+    }
+  ]
+}

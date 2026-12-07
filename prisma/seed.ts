@@ -38,6 +38,21 @@ const types = JSON.parse(
   }[];
 };
 
+type SdrWeek = [number | null, number | null, number | null, number | null, number | null, number | null];
+const sdrData = JSON.parse(
+  readFileSync(join(import.meta.dirname, "utilization-sdr.json"), "utf8"),
+) as {
+  weeks: string[];
+  rows: {
+    name: string;
+    isTotal?: boolean;
+    activeDevices: number;
+    inactiveDevices: number;
+    byWeek: SdrWeek[];
+    overall: [number, number | null, number | null, number | null, number | null];
+  }[];
+};
+
 const refs = JSON.parse(
   readFileSync(join(import.meta.dirname, "report-notes.json"), "utf8"),
 ) as {
@@ -242,6 +257,37 @@ async function main() {
         numeric: m.numeric ?? null, unit: m.unit ?? null, rank: i,
       })),
     });
+
+    // Per-SDR rows, with their weeks. createMany cannot write the relation, so
+    // each SDR is created with its weeks nested.
+    for (const [rank, row] of sdrData.rows.entries()) {
+      await tx.utilizationSdr.create({
+        data: {
+          snapshotId: snapshot.id,
+          name: row.name,
+          rank,
+          isTotal: Boolean(row.isTotal),
+          activeDevices: row.activeDevices,
+          inactiveDevices: row.inactiveDevices,
+          overallRate: row.overall[0],
+          overallActive: row.overall[1],
+          overallUnique: row.overall[2],
+          overallSdFull: row.overall[3],
+          overallSdEmpty: row.overall[4],
+          weeks: {
+            create: row.byWeek.map((w, ordinal) => ({
+              ordinal,
+              rate: w[0],
+              devicesDeployed: w[1],
+              activeDevices: w[2],
+              uniqueDevices: w[3],
+              sdFull: w[4],
+              sdEmpty: w[5],
+            })),
+          },
+        },
+      });
+    }
     // Neon is a few hundred ms away and this writes ~500 rows, so the 5s
     // interactive-transaction default is not enough.
   }, { timeout: 120_000, maxWait: 20_000 });
@@ -256,6 +302,8 @@ async function main() {
     tabs: await prisma.utilizationTab.count(),
     weeks: await prisma.utilizationWeek.count(),
     metrics: await prisma.utilizationMetric.count(),
+    sdrs: await prisma.utilizationSdr.count(),
+    sdrWeeks: await prisma.utilizationSdrWeek.count(),
   };
   console.log(counts);
 }

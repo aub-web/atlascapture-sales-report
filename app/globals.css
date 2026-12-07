@@ -22,6 +22,9 @@
   --c-direct: #0b6e7f;
   --c-external: #9c4f73;
 
+  --good: #1d6b43;
+  --bad: #b3261e;
+
   --sz1: #e8edf1;
   --sz2: #d5e6f5;
   --sz3: #c9e6d6;
@@ -48,6 +51,9 @@
     --c-direct: #5cc4d4;
     --c-external: #cf8fae;
 
+    --good: #6cc49a;
+    --bad: #f2928b;
+
     --sz1: #263340;
     --sz2: #1d3a55;
     --sz3: #1d4433;
@@ -72,6 +78,8 @@
   --color-rail-mark: var(--rail-mark);
   --color-direct: var(--c-direct);
   --color-external: var(--c-external);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
   --color-sz1: var(--sz1);
   --color-sz2: var(--sz2);
   --color-sz3: var(--sz3);

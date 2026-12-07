@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import SdrTable from "@/components/SdrTable";
 import WeeklyChart from "@/components/WeeklyChart";
 import { Note, PageHead, Pill, Stat, Stats, TableBox, Wrap } from "@/components/ui";
 import { getLatestSnapshot, getUtilizationTabs } from "@/lib/data";
@@ -117,6 +118,16 @@ async function Body({ params }: { params: PageProps<"/utilization/[tab]">["param
             </tbody>
           </table>
         </TableBox>
+      ) : null}
+
+      {tab === "direct" && snapshot.sdrs.length ? (
+        <SdrTable
+          sdrs={snapshot.sdrs}
+          weekLabels={snapshot.weeks
+            .filter((w) => w.channel === "DIRECT")
+            .map((w) => ({ label: w.label, partial: w.partial }))}
+          target={6}
+        />
       ) : null}
 
       {showChart ? (

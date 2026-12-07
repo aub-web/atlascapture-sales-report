@@ -185,6 +185,7 @@ model UtilizationSnapshot {
 
   weeks   UtilizationWeek[]
   metrics UtilizationMetric[]
+  sdrs    UtilizationSdr[]
 
   @@index([readAt])
 }
@@ -209,6 +210,56 @@ model UtilizationWeek {
 
   @@unique([snapshotId, channel, ordinal])
   @@index([snapshotId, channel])
+}
+
+/// One row of the Direct Business table: an SDR, or the "All SDRs" total.
+/// This is the layer that says *who* is under target, as opposed to the
+/// headline figure that only says the team is.
+model UtilizationSdr {
+  id         String  @id @default(cuid())
+  snapshotId String
+  name       String
+  rank       Int
+  /// True for the "All SDRs" row, so it can be pinned above the rest.
+  isTotal    Boolean @default(false)
+
+  /// Devices, not people: the dashboard's "49 active · 59 inactive".
+  activeDevices   Int
+  inactiveDevices Int
+
+  /// The Overall column. It carries no devices-deployed figure.
+  overallRate    Decimal  @db.Decimal(6, 2)
+  overallActive  Decimal? @db.Decimal(10, 2)
+  overallUnique  Int?
+  overallSdFull  Decimal? @db.Decimal(10, 2)
+  overallSdEmpty Decimal? @db.Decimal(10, 2)
+
+  snapshot UtilizationSnapshot  @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  weeks    UtilizationSdrWeek[]
+
+  @@unique([snapshotId, name])
+  @@index([snapshotId, rank])
+}
+
+/// One SDR's figures for one week. Everything is nullable because the
+/// dashboard shows a dash where there were no devices on the sheet that week,
+/// which is different from a zero.
+model UtilizationSdrWeek {
+  id      String @id @default(cuid())
+  sdrId   String
+  ordinal Int
+
+  rate            Decimal? @db.Decimal(6, 2)
+  devicesDeployed Decimal? @db.Decimal(10, 2)
+  activeDevices   Decimal? @db.Decimal(10, 2)
+  uniqueDevices   Int?
+  /// Average full and empty SD cards per upload day, from the CRM records.
+  sdFull          Decimal? @db.Decimal(10, 2)
+  sdEmpty         Decimal? @db.Decimal(10, 2)
+
+  sdr UtilizationSdr @relation(fields: [sdrId], references: [id], onDelete: Cascade)
+
+  @@unique([sdrId, ordinal])
 }
 
 /// A headline figure belonging to one tab of the source dashboard.
