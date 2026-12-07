@@ -4,10 +4,21 @@ import { PrismaClient } from "@/lib/generated/prisma/client";
 // Neon's pooled "-pooler" endpoint at runtime: serverless invocations are
 // short-lived, so pooling avoids exhausting connections. Migrations use the
 // direct endpoint instead — see prisma.config.ts.
-const makeClient = () =>
-  new PrismaClient({
-    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-  });
+function makeClient() {
+  const connectionString = process.env.DATABASE_URL;
+  // Without this the pg driver quietly falls back to localhost:5432 and the
+  // failure surfaces as a bare ECONNREFUSED inside a prerender, which says
+  // nothing about the cause. The build prerenders pages that read from
+  // Postgres, so this is needed at build time as well as at runtime.
+  if (!connectionString) {
+    throw new Error(
+      "DATABASE_URL is not set. It is needed when the site is built as well as when it runs, " +
+        "because the build prerenders pages that read from the database. " +
+        "On Netlify: Site configuration -> Environment variables, with the Builds scope ticked.",
+    );
+  }
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+}
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: ReturnType<typeof makeClient>;
