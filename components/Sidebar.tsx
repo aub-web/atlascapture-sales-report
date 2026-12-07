@@ -8,12 +8,15 @@ export type Group = { href: string; label: string; sub: string; items: SubItem[]
 
 function Sub({ item, current }: { item: SubItem; current: boolean }) {
   return (
-    <li>
+    // shrink-0 so the items keep their width in the horizontal strip the list
+    // becomes on a phone.
+    <li className="max-md:shrink-0">
       <Link
         href={item.href}
         aria-current={current ? "page" : undefined}
         className={[
           "flex flex-col gap-px rounded-md px-2.5 py-1.5 text-[13px] leading-tight no-underline",
+          "max-md:whitespace-nowrap",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rail-mark)]",
           current
             ? "bg-[var(--rail-sel)] font-semibold text-[var(--rail-ink)] shadow-[inset_2px_0_0_var(--rail-mark)]"
@@ -39,8 +42,11 @@ export default function Sidebar({ groups }: { groups: Group[] }) {
   const pathname = usePathname();
 
   return (
+    // h-screen, not max-h-screen: the parent row is items-start, so without an
+    // explicit height the rail is only as tall as its contents and the colour
+    // stops partway down the window.
     <aside
-      className="flex w-full shrink-0 flex-col gap-5 bg-[var(--rail)] py-5 text-[var(--rail-ink)] md:sticky md:top-0 md:max-h-screen md:w-[258px] md:overflow-y-auto"
+      className="flex w-full shrink-0 flex-col gap-5 bg-[var(--rail)] py-5 text-[var(--rail-ink)] md:sticky md:top-0 md:h-screen md:w-[258px] md:overflow-y-auto"
       style={{
         paddingLeft: "max(16px, env(safe-area-inset-left, 0px))",
         paddingRight: "max(16px, env(safe-area-inset-right, 0px))",
@@ -80,8 +86,11 @@ export default function Sidebar({ groups }: { groups: Group[] }) {
                 </span>
               </Link>
 
+              {/* The sub-tabs are a column under the report on desktop; on a
+                  phone they become one scrolling row, because wrapping these
+                  two-line items into a grid makes the order hard to follow. */}
               {open ? (
-                <ul className="m-0 ml-2.5 flex list-none flex-col gap-px border-l border-[var(--rail-line)] py-1 pl-2.5 max-md:ml-0 max-md:flex-row max-md:flex-wrap max-md:border-l-0 max-md:pl-0">
+                <ul className="m-0 ml-2.5 flex list-none flex-col gap-px border-l border-[var(--rail-line)] py-1 pl-2.5 max-md:ml-0 max-md:flex-row max-md:flex-nowrap max-md:gap-1.5 max-md:overflow-x-auto max-md:border-l-0 max-md:pb-1.5 max-md:pl-0">
                   {g.items.map((item) => (
                     <Sub key={item.href} item={item} current={pathname === item.href} />
                   ))}
