@@ -65,7 +65,12 @@ What the UI *must* supply is the two database URLs, under
 | `DATABASE_URL` | the pooled Neon endpoint (hostname contains `-pooler`) |
 | `DIRECT_DATABASE_URL` | the same endpoint without `-pooler` |
 
-Two things to get right, both of which have bitten this project:
+**If `DATABASE_URL` will not save**, the host is reserving that name for a
+database of its own — Netlify's database extension does this. Use
+`NEON_DATABASE_URL` and `NEON_DIRECT_DATABASE_URL` instead, with the same two
+values. The app reads either pair and prefers the plain names when both exist.
+
+Two more things to get right, both of which have bitten this project:
 
 - **Tick the Builds scope.** Netlify scopes each variable (Builds / Functions /
   Runtime / Post processing). A variable scoped only to Functions is invisible to

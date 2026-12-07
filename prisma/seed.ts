@@ -5,7 +5,13 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../lib/generated/prisma/client";
 
 const adapter = new PrismaPg({
-  connectionString: process.env.DIRECT_DATABASE_URL ?? process.env.DATABASE_URL,
+  // Same fallback order as prisma.config.ts — see lib/prisma.ts for why the
+  // NEON_* names exist.
+  connectionString:
+    process.env.DIRECT_DATABASE_URL ??
+    process.env.NEON_DIRECT_DATABASE_URL ??
+    process.env.DATABASE_URL ??
+    process.env.NEON_DATABASE_URL,
 });
 const prisma = new PrismaClient({ adapter });
 
